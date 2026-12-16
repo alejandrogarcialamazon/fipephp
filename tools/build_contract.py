@@ -1,4 +1,4 @@
-"""Genera el contrato OpenAPI 3.1; revisión actual: etapa 2.5."""
+"""Genera el contrato OpenAPI 3.1; revisión actual: etapa 2.6."""
 import json
 from pathlib import Path
 
@@ -150,8 +150,13 @@ for plural, model in [('accounts', 'Account'), ('categories', 'Category'), ('tra
         paths[path]['post']['description'] = 'Implementado. Idempotency-Key UUID v4 obligatorio, normalizado a minúsculas. Recibo y movimiento atómicos; reintento devuelve el data original y 201. Referencias propias activas y compatibles; fecha no futura en zona del usuario. Sin query params.'
         for method, op in paths[detail].items():
             op['description'] = 'Implementado. Sin query params; ajeno/inexistente/borrado: 404. ' + {'get': 'HEAD soportado.', 'patch': 'X-Expected-Version obligatorio. Kind/currency inmutables; valida recurso resultante y bloquea referencias anteriores/nuevas.', 'delete': 'Sin cuerpo; X-Expected-Version obligatorio. Baja lógica atómica; permite referencias archivadas; recibo original conservado.'}[method]
+    if model == 'Budget':
+        paths[path]['get']['description'] = 'Implementado. Listado propio paginado; filtros month/category_id/currency. Lista y total comparten snapshot. Incluye categorías archivadas; HEAD soportado.'
+        paths[path]['post']['description'] = 'Implementado. Categoría propia de gasto activa. Único por usuario/categoría/moneda/mes; duplicado 409. Permite meses pasados/futuros 1900-01 a 9999-12. Sin query params.'
+        for method, op in paths[detail].items():
+            op['description'] = 'Implementado. Sin query params; ajeno/inexistente: 404. ' + {'get': 'Spent/remaining calculados en un solo SELECT; incluye categorías archivadas; HEAD soportado.', 'patch': 'Solo amount; X-Expected-Version obligatorio. Categoría archivada: 409. Versión obsoleta: 409 VERSION_CONFLICT.', 'delete': 'Elimina físicamente solo el presupuesto; no altera movimientos. Sin cuerpo; X-Expected-Version obligatorio. Permite categoría archivada.'}[method]
 
 operation('/summary', 'get', 'getSummary', ref('Summary'), params=[param('from', ref('Date'), True), param('to', ref('Date'), True), param('currency', ref('Currency'))], description='Implementado. From/to inclusivos obligatorios, from<=to; currency opcional. Monedas de cuentas propias incluso archivadas; sin cuentas devuelve []. Transferencias excluidas de ingresos/gastos, borrados excluidos de todo cálculo. Apertura, flujos, cierre y categorías en un único SELECT/snapshot. HEAD soportado; sin paginación ni filtros adicionales.')
-spec = {'openapi': '3.1.0', 'info': {'title': 'fipephp API', 'version': '1.0.0-draft.7', 'description': 'Etapa 2.5: implementados salud, auth, /me, monedas, CRUD de cuentas/categorías/movimientos y resumen por período. Presupuestos pendientes. Reglas normativas adicionales en api-v1.md.'}, 'servers': [{'url': '/api/v1'}], 'security': [{'bearerAuth': []}], 'paths': paths, 'components': {'securitySchemes': {'bearerAuth': {'type': 'http', 'scheme': 'bearer', 'description': 'Token opaco de 32 bytes; sesión absoluta de 24 horas. Solo Authorization; no cookies, query ni cuerpo.'}}, 'schemas': S}}
+spec = {'openapi': '3.1.0', 'info': {'title': 'fipephp API', 'version': '1.0.0-draft.8', 'description': 'Fase 2 completa: salud, auth, /me, monedas, CRUD de cuentas/categorías/movimientos/presupuestos y resumen por período. Reglas normativas adicionales en api-v1.md.'}, 'servers': [{'url': '/api/v1'}], 'security': [{'bearerAuth': []}], 'paths': paths, 'components': {'securitySchemes': {'bearerAuth': {'type': 'http', 'scheme': 'bearer', 'description': 'Token opaco de 32 bytes; sesión absoluta de 24 horas. Solo Authorization; no cookies, query ni cuerpo.'}}, 'schemas': S}}
 OUT.write_text(json.dumps(spec, ensure_ascii=False, indent=2) + '\n')
 print(f'Contrato generado: {len(paths)} rutas, {sum(len(v) for v in paths.values())} operaciones, {len(S)} esquemas.')

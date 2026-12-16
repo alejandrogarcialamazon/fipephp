@@ -7,15 +7,15 @@ su despliegue dockerizado en una VM OCI.
 Repositorio: [alejandrogarcialamazon/fipephp](https://github.com/alejandrogarcialamazon/fipephp).
 Licencia: ver [LICENSE](LICENSE), conservada del repositorio original.
 
-Estado actual: **Fase 2, etapa 2.5 completada**. Backend PHP con salud HTTP,
+Estado actual: **Fase 2, etapa 2.6 completada**. Backend PHP con salud HTTP,
 auth, cuentas/categorías, monedas y movimientos/transferencias con idempotencia.
-Resumen/balance por período implementado; presupuestos pendiente. Ver `docs/backend-etapa-2.5.md` para pruebas
+Resumen/balance y presupuestos mensuales implementados. Ver `docs/backend-etapa-2.6.md` para pruebas
 y uso de la entrega vigente.
 
 | Componente | Estado |
 |---|---|
 | Modelo SQL y contrato REST | Implementados y validados |
-| Backend PHP | Auth, catálogos, movimientos y resumen implementados; presupuestos pendiente |
+| Backend PHP | Funcionalidad REST completa: auth, catálogos, movimientos, resumen y presupuestos |
 | Frontend web HTML/CSS/JS | Pendiente, fase 3 |
 | Android Kotlin/MVVM | Pendiente, fase 4 |
 | Integración final, seguridad, OCI y mantenimiento | Pendiente, fase 5 |
@@ -52,6 +52,7 @@ interna. La topología, recursos, secretos y respaldos se resolverán en fase 5.
 - `docs/backend-etapa-2.3.md`: CRUD de cuentas/categorías, catálogo de monedas y autorización.
 - `docs/backend-etapa-2.4.md`: movimientos, transferencias, idempotencia y consistencia.
 - `docs/backend-etapa-2.5.md`: resumen/balance por período, monedas y categorías.
+- `docs/backend-etapa-2.6.md`: presupuestos mensuales, gasto acumulado y disponible.
 
 ### Modelo
 
@@ -231,5 +232,19 @@ Pasaron 87 aserciones PHP con PDO, 3048 HTTP (1044 nuevas de resumen), OpenAPI,
 49 casos JSON y las pruebas SQL. Se comprobaron precisión, aislamiento, ediciones,
 bajas y lecturas concurrentes durante escrituras atómicas.
 
-Siguiente etapa, tras confirmación: **Fase 2, etapa 2.6**, presupuestos mensuales.
-El despliegue OCI sigue en fase 5; Docker/Apache aún requiere prueba con Engine.
+Esta base se extendió, con confirmación, en etapa 2.6.
+
+### Fase 2 — etapa 2.6 completada
+
+Se implementaron presupuestos mensuales propios por categoría de gasto/moneda,
+con listas filtradas, gasto real y disponible exactos, versiones y borrado sin
+afectar movimientos. No requiere nueva migración sobre 001+002.
+Contrato vigente: `1.0.0-draft.8`; todas las operaciones REST previstas implementadas.
+
+Pasaron 87 aserciones PHP con PDO, 3777 HTTP (729 nuevas de presupuestos), OpenAPI,
+49 casos JSON y verificaciones SQL. Se comprobaron aislamiento, importes grandes,
+meses extremos, archivo, duplicados y concurrencia.
+
+La fase 2 funcional queda completa. Siguiente etapa, tras confirmación:
+**Fase 3, etapa 3.1**, estructura responsive y autenticación web vanilla.
+Docker/Apache aún requiere prueba con Engine; integración final y OCI siguen en fase 5.

@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "fipephp API",
-    "version": "1.0.0-draft.7",
-    "description": "Etapa 2.5: implementados salud, auth, /me, monedas, CRUD de cuentas/categorías/movimientos y resumen por período. Presupuestos pendientes. Reglas normativas adicionales en api-v1.md."
+    "version": "1.0.0-draft.8",
+    "description": "Fase 2 completa: salud, auth, /me, monedas, CRUD de cuentas/categorías/movimientos/presupuestos y resumen por período. Reglas normativas adicionales en api-v1.md."
   },
   "servers": [
     {
@@ -2045,7 +2045,7 @@
       "get": {
         "operationId": "listBudgets",
         "summary": "listBudgets",
-        "description": "",
+        "description": "Implementado. Listado propio paginado; filtros month/category_id/currency. Lista y total comparten snapshot. Incluye categorías archivadas; HEAD soportado.",
         "responses": {
           "200": {
             "description": "Éxito",
@@ -2164,7 +2164,7 @@
       "post": {
         "operationId": "createBudget",
         "summary": "createBudget",
-        "description": "",
+        "description": "Implementado. Categoría propia de gasto activa. Único por usuario/categoría/moneda/mes; duplicado 409. Permite meses pasados/futuros 1900-01 a 9999-12. Sin query params.",
         "responses": {
           "201": {
             "description": "Éxito",
@@ -2256,7 +2256,7 @@
       "get": {
         "operationId": "getBudget",
         "summary": "getBudget",
-        "description": "",
+        "description": "Implementado. Sin query params; ajeno/inexistente: 404. Spent/remaining calculados en un solo SELECT; incluye categorías archivadas; HEAD soportado.",
         "responses": {
           "200": {
             "description": "Éxito",
@@ -2340,7 +2340,7 @@
       "patch": {
         "operationId": "updateBudget",
         "summary": "updateBudget",
-        "description": "",
+        "description": "Implementado. Sin query params; ajeno/inexistente: 404. Solo amount; X-Expected-Version obligatorio. Categoría archivada: 409. Versión obsoleta: 409 VERSION_CONFLICT.",
         "responses": {
           "200": {
             "description": "Éxito",
@@ -2443,7 +2443,7 @@
       "delete": {
         "operationId": "deleteBudget",
         "summary": "deleteBudget",
-        "description": "Elimina presupuesto sin cambiar movimientos.",
+        "description": "Implementado. Sin query params; ajeno/inexistente: 404. Elimina físicamente solo el presupuesto; no altera movimientos. Sin cuerpo; X-Expected-Version obligatorio. Permite categoría archivada.",
         "responses": {
           "200": {
             "description": "Éxito",

@@ -1,5 +1,8 @@
 # fipephp — Fase 2, etapa 2.5: resumen y balance
 
+Registro histórico de etapa 2.5. La entrega vigente completa presupuestos y está
+documentada en `backend-etapa-2.6.md`; el contrato vigente está en `api-v1.md`.
+
 Contrato vigente: `1.0.0-draft.7`. Se implementó GET `/api/v1/summary` para obtener
 apertura, ingresos, gastos, neto, cierre y categorías por moneda y período.
 No requiere migraciones adicionales sobre 001+002.

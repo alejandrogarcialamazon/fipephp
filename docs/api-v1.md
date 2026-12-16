@@ -1,13 +1,13 @@
-# Contrato REST — revisado en etapa 2.5
+# Contrato REST — revisado en etapa 2.6
 
 Estado: implementados salud, registro/login/logout, `/me`, monedas y CRUD de
 cuentas/categorías/movimientos, con transferencias e idempotencia.
-Resumen por período implementado. Presupuestos sigue pendiente.
+Resumen por período y presupuestos implementados. Fase 2 funcional completada.
 Prefijo `/api/v1`.
 Este documento y `openapi.json` definen el mismo contrato. Cambios incompatibles
 posteriores requieren `/api/v2`; los clientes deben tolerar nuevos campos de respuesta.
 Mientras sea un borrador sin desplegar, las correcciones se registran en la revisión
-del contrato; esta entrega es `1.0.0-draft.7`.
+del contrato; esta entrega es `1.0.0-draft.8`.
 
 ## Convenciones compartidas
 
@@ -121,8 +121,9 @@ El recurso `currencies` también requiere autenticación.
 | GET, PATCH, DELETE | /budgets/{id} | 200: detalle / cambio / eliminación |
 | GET | /summary | 200: saldos y flujo por moneda |
 
-Presupuestos son parte del modelo y contrato inicial; su implementación CRUD
-queda pendiente de una etapa expresamente aprobada, sin asumirla completada en fase 2.
+Todos los endpoints de esta tabla están implementados al cierre de etapa 2.6.
+Las verificaciones de contenedores, integración final y despliegue corresponden
+a sus etapas posteriores.
 
 ### Salud — implementada en etapa 2.1
 
@@ -338,7 +339,7 @@ propietario, moneda, tipo, archivo y fecha se confirma dentro de la transacción
 Una edición rechazada no altera saldo ni versión. La baja lógica revierte efectos
 de ambas patas de una transferencia dentro del mismo commit.
 
-## Presupuestos
+## Presupuestos — implementados en etapa 2.6
 
 POST: `{"category_id":"2","currency":"ARS","month":"2026-12","amount":"500.00"}`.
 Único por usuario+categoría+moneda+mes; solo categorías de gasto activas.
@@ -350,6 +351,36 @@ Respuesta: `{id,category_id,currency,month,amount,spent,remaining,version,create
 `remaining = amount - spent`, puede ser negativo. No hay arrastre entre meses.
 Filtros: `month`, `category_id`, `currency`, paginación. No se permiten presupuestos
 globales o solapamientos de períodos arbitrarios en v1.
+
+GET de detalle y colecciones soportan HEAD. Detalle y escrituras no admiten query
+params; DELETE no admite cuerpo. Colecciones: orden id ASC, page/per_page con las
+reglas generales; lista y total comparten snapshot. Filtro category_id ajeno o
+inexistente: 404; propio de ingreso o archivado es válido como filtro de lectura.
+
+Se admiten meses entre 1900-01 y 9999-12, pasados o futuros. El consumo usa fechas
+contables desde el primer día del mes inclusive hasta el primer día del siguiente
+mes exclusive, incluyendo febrero bisiesto y diciembre de 9999. No convierte fechas
+a UTC ni depende de la fecha de creación del presupuesto.
+
+POST devuelve Location y X-Resource-Version. PATCH/DELETE exigen X-Expected-Version:
+ausente 428, inválido 422, desactualizado 409 VERSION_CONFLICT. PATCH solo acepta
+amount; category_id/currency/month, spent/remaining y versiones no se pueden enviar
+como campos de cambio. El gasto registrado no incrementa la versión del presupuesto.
+Un PATCH válido incrementa la versión aunque el importe coincida con el actual.
+
+El detalle calcula spent y remaining en un solo SELECT mediante NUMERIC. Cuenta
+gastos vigentes de todas las cuentas, incluidas archivadas; excluye transferencias,
+ingresos, otros meses/monedas/categorías/usuarios y bajas lógicas. Puede superar el
+importe planificado; remaining negativo no bloquea nuevos gastos. Editar o borrar
+movimientos recalcula el consumo automáticamente.
+
+Para crear/editar/borrar, se bloquea la categoría propia antes del presupuesto,
+manteniendo el orden compatible con creación y archivo. Duplicados se resuelven
+con UNIQUE y ON CONFLICT, respondiendo 409. La categoría archivada conserva las
+lecturas; crear/editar requiere restaurarla, pero borrar el presupuesto se permite.
+La baja física no modifica movimientos ni saldos y libera la combinación mensual;
+un segundo DELETE o GET del presupuesto borrado responde 404. POST no tiene replay
+de idempotencia: repetir una combinación existente responde 409.
 
 ## Resumen — implementado en etapa 2.5
 

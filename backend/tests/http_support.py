@@ -70,7 +70,7 @@ def send(base, path, *, method='GET', body=None, content_type=None, token=None, 
     else:
         contract_path = path.split('?', 1)[0].removeprefix('/api/v1')
         if contract_path not in SPEC['paths']:
-            contract_path = re.sub(r'/(accounts|categories|transactions)/[^/]+$', r'/\1/{id}', contract_path)
+            contract_path = re.sub(r'/(accounts|categories|transactions|budgets)/[^/]+$', r'/\1/{id}', contract_path)
         if contract_path in SPEC['paths']:
             schema_check(SPEC['paths'][contract_path][method.lower()]['responses'][str(status)]['content']['application/json']['schema'], data)
     return status, response_headers, data

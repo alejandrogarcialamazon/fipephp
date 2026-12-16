@@ -92,6 +92,8 @@ with tempfile.TemporaryDirectory(prefix='finanzas-check-', dir='/tmp') as tempor
                                 '--php-bin', str(args.php_bin)], env=backend_env, check=True)
                 subprocess.run([sys.executable, str(ROOT / 'backend/tests/summary_http.py'),
                                 '--php-bin', str(args.php_bin)], env=backend_env, check=True)
+                subprocess.run([sys.executable, str(ROOT / 'backend/tests/budgets_http.py'),
+                                '--php-bin', str(args.php_bin)], env=backend_env, check=True)
         except Exception:
             log_file.flush()
             print(log.read_text())

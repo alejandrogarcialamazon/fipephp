@@ -28,6 +28,9 @@ use Finanzas\Modules\Transactions\Infrastructure\PdoTransactionRepository;
 use Finanzas\Modules\Summary\Application\SummaryService;
 use Finanzas\Modules\Summary\Http\SummaryController;
 use Finanzas\Modules\Summary\Infrastructure\PdoSummaryRepository;
+use Finanzas\Modules\Budgets\Application\BudgetService;
+use Finanzas\Modules\Budgets\Http\BudgetController;
+use Finanzas\Modules\Budgets\Infrastructure\PdoBudgetRepository;
 
 date_default_timezone_set('UTC');
 ini_set('display_errors', '0');
@@ -75,5 +78,11 @@ function createApplication(?Router $router = null): Kernel
     $router->add('DELETE', '/api/v1/transactions/{id}', $authenticated->wrap($movements->delete(...)));
     $summary = new SummaryController(new SummaryService(new PdoSummaryRepository($connections)));
     $router->add('GET', '/api/v1/summary', $authenticated->wrap($summary->get(...)));
+    $budgets = new BudgetController(new BudgetService(new PdoBudgetRepository($connections)));
+    $router->add('GET', '/api/v1/budgets', $authenticated->wrap($budgets->list(...)));
+    $router->add('POST', '/api/v1/budgets', $authenticated->wrap($budgets->create(...)));
+    $router->add('GET', '/api/v1/budgets/{id}', $authenticated->wrap($budgets->get(...)));
+    $router->add('PATCH', '/api/v1/budgets/{id}', $authenticated->wrap($budgets->update(...)));
+    $router->add('DELETE', '/api/v1/budgets/{id}', $authenticated->wrap($budgets->delete(...)));
     return new Kernel($router, new Logger());
 }

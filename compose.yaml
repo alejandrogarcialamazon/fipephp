@@ -1,0 +1,43 @@
+name: finanzas-personales-dev
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+    environment:
+      APP_ENV: local
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-finanzas_dev}
+      DB_USER: ${DB_USER:-finanzas_dev}
+      DB_PASSWORD: ${DB_PASSWORD:?Definir DB_PASSWORD en .env}
+      DB_SSLMODE: disable
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/api/v1/health/ready') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+  db:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_DB: ${DB_NAME:-finanzas_dev}
+      POSTGRES_USER: ${DB_USER:-finanzas_dev}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Definir DB_PASSWORD en .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./database/001_initial.sql:/docker-entrypoint-initdb.d/001_initial.sql:ro
+      - ./database/002_auth_rate_limits.sql:/docker-entrypoint-initdb.d/002_auth_rate_limits.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+volumes:
+  postgres_data:

@@ -1,0 +1,3 @@
+pglast==8.9
+openapi-spec-validator==0.9.0
+jsonschema==4.26.0

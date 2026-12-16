@@ -1,0 +1,235 @@
+# fipephp
+
+Sistema de finanzas personales con API REST PHP/PDO. El plan incluye un frontend
+web vanilla y un cliente Android Kotlin conectados al mismo contrato `/api/v1`. El backend se prepara para
+su despliegue dockerizado en una VM OCI.
+
+Repositorio: [alejandrogarcialamazon/fipephp](https://github.com/alejandrogarcialamazon/fipephp).
+Licencia: ver [LICENSE](LICENSE), conservada del repositorio original.
+
+Estado actual: **Fase 2, etapa 2.5 completada**. Backend PHP con salud HTTP,
+auth, cuentas/categorías, monedas y movimientos/transferencias con idempotencia.
+Resumen/balance por período implementado; presupuestos pendiente. Ver `docs/backend-etapa-2.5.md` para pruebas
+y uso de la entrega vigente.
+
+| Componente | Estado |
+|---|---|
+| Modelo SQL y contrato REST | Implementados y validados |
+| Backend PHP | Auth, catálogos, movimientos y resumen implementados; presupuestos pendiente |
+| Frontend web HTML/CSS/JS | Pendiente, fase 3 |
+| Android Kotlin/MVVM | Pendiente, fase 4 |
+| Integración final, seguridad, OCI y mantenimiento | Pendiente, fase 5 |
+
+El identificador técnico de Compose y los nombres de base de desarrollo se conservan
+para reutilizar los volúmenes existentes. El nombre del sistema/repositorio es fipephp.
+
+## Fase 1 — etapa 1.1
+
+Entregables: esquema PostgreSQL 18, verificaciones SQL con rollback y contrato
+REST `/api/v1` en Markdown y OpenAPI 3.1. Esta entrega inicial de diseño precedió
+al backend de etapa 2.1. Web, Android y despliegue siguen pendientes.
+OCI es el destino futuro del backend PHP dockerizado;
+no se requiere Oracle Database por alojar la API en OCI. PostgreSQL podrá residir
+en un contenedor con volumen persistente dentro de la VM, accesible solo por red
+interna. La topología, recursos, secretos y respaldos se resolverán en fase 5.
+
+### Archivos
+
+- `database/001_initial.sql`: migración inicial transaccional para base vacía.
+- `database/002_auth_rate_limits.sql`: límites de intentos de registro/login.
+- `database/verify.sql`: pruebas de integridad y aritmética; revierte sus datos.
+- `database/verify_use_cases.sql`: escenarios financieros de etapa 1.2 con rollback.
+- `docs/api-v1.md`: contrato, ejemplos, reglas y decisiones.
+- `docs/openapi.json`: contrato estructurado para documentación y clientes.
+- `tools/build_contract.py`: regenera OpenAPI desde su definición estructurada.
+- `tools/validate_design.py`: verifica sintaxis SQL/PLpgSQL, OpenAPI y ejemplos.
+- `tools/run_database_checks.py`: ejecuta las pruebas en un clúster PostgreSQL desechable.
+- `docs/casos-de-uso.md`: escenarios, resultados y revisión del contrato de etapa 1.2.
+- `backend/`: base modular PHP, Dockerfile y pruebas de etapa 2.1.
+- `compose.yaml`, `.env.example`: entorno Docker de desarrollo.
+- `docs/backend-etapa-2.1.md`: guía de arranque, arquitectura y evidencia de pruebas.
+- `docs/backend-etapa-2.2.md`: autenticación, migración nueva y flujo completo de sesión.
+- `docs/backend-etapa-2.3.md`: CRUD de cuentas/categorías, catálogo de monedas y autorización.
+- `docs/backend-etapa-2.4.md`: movimientos, transferencias, idempotencia y consistencia.
+- `docs/backend-etapa-2.5.md`: resumen/balance por período, monedas y categorías.
+
+### Modelo
+
+```mermaid
+erDiagram
+    users ||--o{ accounts : posee
+    users ||--o{ categories : define
+    users ||--o{ auth_tokens : autentica
+    users ||--o{ transaction_requests : deduplica
+    accounts ||--o{ transactions : origen
+    accounts o|--o{ transactions : destino
+    categories o|--o{ transactions : clasifica
+    categories ||--o{ budgets : limita
+    currencies ||--o{ accounts : denomina
+    currencies ||--o{ transactions : denomina
+    currencies ||--o{ budgets : denomina
+```
+
+Los presupuestos y movimientos tienen también FK directa a users; las referencias
+compuestas a cuentas/categorías impiden referencias cruzadas entre propietarios.
+`money_amount` usa NUMERIC exacto sin coerción de escala, con CHECK de hasta dos
+decimales y 17 dígitos enteros. Una columna NUMERIC(19,2) redondearía previamente
+una entrada con decimales adicionales; aquí se rechaza. Las respuestas formatean
+siempre dos decimales sin convertir a float. No se almacena un saldo mutable:
+`account_entries` proyecta efectos y `account_balances` agrega saldos, lo que evita
+desincronización al editar/borrar movimientos. Recalcular en vez de cachear es
+suficiente para el volumen inicial de finanzas personales.
+
+### Cómo probar
+
+En una máquina con Docker, desde este directorio (solo entorno desechable local):
+
+```bash
+# Sin publicar puertos. La contraseña siguiente es exclusivamente de prueba.
+docker run --name finanzas-db-test --rm -d \
+  -e POSTGRES_DB=finanzas_test -e POSTGRES_USER=finanzas_test \
+  -e POSTGRES_PASSWORD=solo-pruebas-locales postgres:18
+
+# Repetir hasta que indique que acepta conexiones.
+docker exec finanzas-db-test pg_isready -U finanzas_test -d finanzas_test
+
+docker exec -i finanzas-db-test psql -X -v ON_ERROR_STOP=1 \
+  -U finanzas_test -d finanzas_test < database/001_initial.sql
+docker exec -i finanzas-db-test psql -X -v ON_ERROR_STOP=1 \
+  -U finanzas_test -d finanzas_test < database/002_auth_rate_limits.sql
+docker exec -i finanzas-db-test psql -X -v ON_ERROR_STOP=1 \
+  -U finanzas_test -d finanzas_test < database/verify.sql
+docker exec -i finanzas-db-test psql -X -v ON_ERROR_STOP=1 \
+  -U finanzas_test -d finanzas_test < database/verify_use_cases.sql
+
+python3 -m json.tool docs/openapi.json > /dev/null
+docker stop finanzas-db-test
+```
+
+Con PostgreSQL 18 instalado, alternativa sin Docker:
+
+```bash
+# Base local vacía y desechable; autenticación mediante configuración local de psql.
+createdb finanzas_test
+psql -X -v ON_ERROR_STOP=1 -d finanzas_test -f database/001_initial.sql
+psql -X -v ON_ERROR_STOP=1 -d finanzas_test -f database/002_auth_rate_limits.sql
+psql -X -v ON_ERROR_STOP=1 -d finanzas_test -f database/verify.sql
+psql -X -v ON_ERROR_STOP=1 -d finanzas_test -f database/verify_use_cases.sql
+```
+
+Resultado esperado de verify.sql: NOTICE `OK: precisión, saldos, transferencias,
+aislamiento referencial, presupuestos y baja lógica`, seguido de ROLLBACK.
+Las pruebas usan emails `.invalid`, nunca usuarios reales. Las secuencias pueden
+avanzar aunque la transacción revierta; esto es normal. La migración no es idempotente:
+no ejecutarla otra vez sobre la misma base. Futuros cambios requieren nuevas migraciones.
+
+Validación estática adicional, sin base de datos:
+
+```bash
+python3 -m venv /tmp/finanzas-validation
+/tmp/finanzas-validation/bin/pip install -r tools/requirements-validation.txt
+python3 tools/build_contract.py
+/tmp/finanzas-validation/bin/python tools/validate_design.py
+```
+
+Esta validación no ejecuta constraints, triggers ni consultas; para eso se necesita
+la prueba con PostgreSQL anterior. No se deben confundir ambos resultados.
+
+### Fase 1 — etapa 1.2 completada
+
+Se ejecutó el esquema y ambos scripts de prueba en PostgreSQL 18.7: todas las
+verificaciones pasaron. Además, 45 casos JSON y la estructura OpenAPI pasaron.
+El contrato revisado `1.0.0-draft.2` exige entradas canónicas y usa
+`X-Expected-Version` para evitar sobrescribir versiones persistidas.
+Ver decisiones, escenario numérico y límites de evidencia en `docs/casos-de-uso.md`.
+
+Para repetir todas las pruebas de base sin tocar una base existente, con los
+binarios PostgreSQL 18 instalados (ejecutar como usuario normal):
+
+```bash
+python3 tools/run_database_checks.py --bin-dir /usr/lib/postgresql/18/bin
+```
+
+Si los binarios están en PATH, omitir `--bin-dir`. El script crea y elimina un
+clúster en `/tmp`, sin abrir TCP. Solo usa autenticación trust dentro de un socket
+privado protegido por permisos del directorio temporal; es un entorno de prueba.
+No instala paquetes ni descarga dependencias. `--share-dir` permite indicar los
+archivos auxiliares cuando se usan binarios extraídos en una ubicación alternativa.
+
+La fase 1 quedó validada y se continuó, con confirmación, a etapa 2.1.
+
+### Fase 2 — etapa 2.1 completada
+
+Se implementaron `/api/v1/health/live` y `/api/v1/health/ready`, conexión PDO,
+respuesta/error JSON común y Docker Compose de desarrollo. Los importes conservan
+su representación decimal exacta. Pasaron 64 aserciones PHP con PDO real, 145
+aserciones HTTP y la validación de Compose; ver detalles y límites en la guía
+de esta etapa. La imagen Docker/Apache aún requiere ejecución en un host con Engine.
+
+Arranque desde esta raíz, después de asignar una clave local a DB_PASSWORD:
+
+```bash
+cp .env.example .env
+# Editar DB_PASSWORD en .env antes de iniciar.
+docker compose config --quiet
+docker compose up --build -d --wait
+curl -i http://127.0.0.1:8080/api/v1/health/ready
+```
+
+Esta base se extendió, con confirmación, en etapa 2.2.
+
+### Fase 2 — etapa 2.2 completada
+
+Se implementaron registro, login, logout y `/me`, con Argon2id, tokens opacos de
+24 horas (solo su digest persistido), sesiones independientes, middleware y límites
+atómicos de intentos. El contrato vigente es `1.0.0-draft.4`.
+Pasaron 77 aserciones PHP, 606 aserciones HTTP y 49 casos JSON.
+La guía de etapa 2.2 incluye flujo manual y límites de evidencia.
+
+Una instalación nueva aplica 001 y 002 al inicializar el volumen. Para una base
+existente de etapa 2.1, aplicar **solo 002**, una vez, antes de iniciar la versión
+nueva. Ver comandos exactos en `docs/backend-etapa-2.2.md`; no reinicializar el
+volumen ni volver a ejecutar 001.
+
+Esta base se extendió, con confirmación, en etapa 2.3.
+
+### Fase 2 — etapa 2.3 completada
+
+Se implementaron cuentas, categorías y monedas, con listas paginadas, propietario
+derivado del token, archivo/restauración y control de versiones. No requiere nueva
+migración si ya se aplicaron 001+002. Contrato vigente: `1.0.0-draft.5`.
+
+Pasaron 77 aserciones PHP, 1236 aserciones HTTP (606 base/auth y 630 catálogo) y
+49 casos JSON. Los listados no mezclan usuarios, los cambios simultáneos no se
+sobrescriben y el archivo conserva saldos e historia. La guía de etapa 2.3 incluye
+comandos manuales y el runner de pruebas desechables.
+
+Esta base se extendió, con confirmación, en etapa 2.4.
+
+### Fase 2 — etapa 2.4 completada
+
+Se implementaron ingreso, gasto y transferencia, listado con filtros, edición y
+baja lógica. POST exige Idempotency-Key y confirma movimiento/recibo en un mismo
+commit. El replay conserva el data original sin recrear movimientos borrados.
+No requiere nueva migración sobre 001+002. Contrato: `1.0.0-draft.6`.
+
+Pasaron 87 aserciones PHP con PDO, 2004 HTTP (606 base/auth, 630 catálogo y 768
+movimientos), OpenAPI, 49 casos JSON y las pruebas SQL. Se verificaron rollback ante
+fallo al guardar recibo, operaciones simultáneas, fechas por zona y precisión exacta.
+La guía de etapa 2.4 incluye ejemplos manuales y ejecución del runner desechable.
+
+Esta base se extendió, con confirmación, en etapa 2.5.
+
+### Fase 2 — etapa 2.5 completada
+
+Se implementó `/api/v1/summary` con apertura, ingresos, gastos, neto, cierre y
+categorías por moneda. Un único SELECT mantiene el snapshot de todo el resumen;
+las transferencias no alteran flujos y el archivo conserva el patrimonio.
+No requiere migraciones adicionales sobre 001+002. Contrato: `1.0.0-draft.7`.
+
+Pasaron 87 aserciones PHP con PDO, 3048 HTTP (1044 nuevas de resumen), OpenAPI,
+49 casos JSON y las pruebas SQL. Se comprobaron precisión, aislamiento, ediciones,
+bajas y lecturas concurrentes durante escrituras atómicas.
+
+Siguiente etapa, tras confirmación: **Fase 2, etapa 2.6**, presupuestos mensuales.
+El despliegue OCI sigue en fase 5; Docker/Apache aún requiere prueba con Engine.

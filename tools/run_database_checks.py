@@ -13,7 +13,10 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--bin-dir', type=Path, help='Directorio con postgres, initdb, psql y pg_isready.')
 parser.add_argument('--share-dir', type=Path, help='Archivos de PostgreSQL, solo si initdb no los encuentra.')
 parser.add_argument('--php-bin', type=Path, help='Ejecutar además pruebas PHP/HTTP del backend con este binario.')
+parser.add_argument('--web-tests', action='store_true', help='Añadir pruebas de navegador; requiere --php-bin, npm ci y Chrome.')
 args = parser.parse_args()
+if args.web_tests and not args.php_bin:
+    parser.error('--web-tests requiere --php-bin')
 
 def binary(name):
     path = str(args.bin_dir / name) if args.bin_dir else shutil.which(name)
@@ -94,6 +97,9 @@ with tempfile.TemporaryDirectory(prefix='finanzas-check-', dir='/tmp') as tempor
                                 '--php-bin', str(args.php_bin)], env=backend_env, check=True)
                 subprocess.run([sys.executable, str(ROOT / 'backend/tests/budgets_http.py'),
                                 '--php-bin', str(args.php_bin)], env=backend_env, check=True)
+                if args.web_tests:
+                    subprocess.run([sys.executable, str(ROOT / 'backend/tests/web_browser.py'),
+                                    '--php-bin', str(args.php_bin)], env=backend_env, check=True)
         except Exception:
             log_file.flush()
             print(log.read_text())

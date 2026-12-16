@@ -6,3 +6,5 @@
 **/__pycache__
 **/vendor
 *.log
+**/node_modules
+.artifacts

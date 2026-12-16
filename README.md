@@ -1,22 +1,23 @@
 # fipephp
 
-Sistema de finanzas personales con API REST PHP/PDO. El plan incluye un frontend
-web vanilla y un cliente Android Kotlin conectados al mismo contrato `/api/v1`. El backend se prepara para
+Sistema de finanzas personales con API REST PHP/PDO y frontend web vanilla en desarrollo.
+El cliente Android Kotlin previsto compartirá el contrato `/api/v1`. El backend se prepara para
 su despliegue dockerizado en una VM OCI.
 
 Repositorio: [alejandrogarcialamazon/fipephp](https://github.com/alejandrogarcialamazon/fipephp).
 Licencia: ver [LICENSE](LICENSE), conservada del repositorio original.
 
-Estado actual: **Fase 2, etapa 2.6 completada**. Backend PHP con salud HTTP,
+Estado actual: **Fase 3, etapa 3.1 completada**. Backend PHP con salud HTTP,
 auth, cuentas/categorías, monedas y movimientos/transferencias con idempotencia.
-Resumen/balance y presupuestos mensuales implementados. Ver `docs/backend-etapa-2.6.md` para pruebas
-y uso de la entrega vigente.
+Resumen/balance y presupuestos mensuales implementados. Web responsive en `/app/`
+con registro, acceso, sesión, consulta de perfil y cierre de sesión.
+Ver [la guía web](docs/frontend-etapa-3.1.md) para ejecutar y probar esta entrega.
 
 | Componente | Estado |
 |---|---|
 | Modelo SQL y contrato REST | Implementados y validados |
 | Backend PHP | Funcionalidad REST completa: auth, catálogos, movimientos, resumen y presupuestos |
-| Frontend web HTML/CSS/JS | Pendiente, fase 3 |
+| Frontend web HTML/CSS/JS | Etapa 3.1: estructura responsive y autenticación; dashboard/movimientos pendientes |
 | Android Kotlin/MVVM | Pendiente, fase 4 |
 | Integración final, seguridad, OCI y mantenimiento | Pendiente, fase 5 |
 
@@ -53,6 +54,8 @@ interna. La topología, recursos, secretos y respaldos se resolverán en fase 5.
 - `docs/backend-etapa-2.4.md`: movimientos, transferencias, idempotencia y consistencia.
 - `docs/backend-etapa-2.5.md`: resumen/balance por período, monedas y categorías.
 - `docs/backend-etapa-2.6.md`: presupuestos mensuales, gasto acumulado y disponible.
+- `docs/frontend-etapa-3.1.md`: acceso web responsive, sesión y pruebas de navegador.
+- `backend/public/app/`, `backend/resources/web/`: módulos JS, CSS y plantilla HTML locales.
 
 ### Modelo
 
@@ -245,6 +248,20 @@ Pasaron 87 aserciones PHP con PDO, 3777 HTTP (729 nuevas de presupuestos), OpenA
 49 casos JSON y verificaciones SQL. Se comprobaron aislamiento, importes grandes,
 meses extremos, archivo, duplicados y concurrencia.
 
-La fase 2 funcional queda completa. Siguiente etapa, tras confirmación:
-**Fase 3, etapa 3.1**, estructura responsive y autenticación web vanilla.
+La fase 2 funcional queda completa. Esta base se extendió, con confirmación, en etapa 3.1.
 Docker/Apache aún requiere prueba con Engine; integración final y OCI siguen en fase 5.
+
+### Fase 3 — etapa 3.1 completada
+
+Web HTML/CSS/JavaScript sin dependencias de producción ni compilación. Registro,
+acceso, validación de sesión al recargar, perfil real y cierre de sesión conectados
+a la API existente. La raíz redirige a `/app/`; API y web comparten origen.
+El token se conserva en sessionStorage con vencimiento, sin contraseñas ni perfil
+persistidos. La web informa los errores de validación, límites y fallos de red.
+
+No hay migraciones ni cambios al contrato REST `1.0.0-draft.8`. Playwright es una
+dependencia exclusiva de desarrollo para probar los flujos con Chrome y una base
+desechable. La guía incluye comandos y límites de la verificación.
+
+Siguiente etapa, tras confirmación: **Fase 3, etapa 3.2**, dashboard de balance
+y categorías. Android, despliegue OCI y mantenimiento conservan sus fases previstas.

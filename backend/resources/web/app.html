@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123e35">
+  <title>fipephp · Tus finanzas personales</title>
+  <link rel="icon" href="/app/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app/assets/styles.css">
+  <script type="module" src="/app/assets/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Ir al contenido</a>
+  <main id="main" tabindex="-1">
+    <section id="boot" class="boot" aria-labelledby="boot-title">
+      <a class="brand" href="/app/" aria-label="fipephp, inicio"><span class="brand-mark" aria-hidden="true">f.</span>fipephp</a>
+      <h1 id="boot-title">Un momento…</h1>
+      <p id="boot-message" role="status">Estamos comprobando tu sesión.</p>
+      <div id="recovery" hidden class="recovery">
+        <button id="retry" type="button" class="primary">Reintentar</button>
+        <button id="recovery-logout" type="button" class="secondary">Cerrar esta sesión</button>
+      </div>
+      <noscript>Para usar fipephp, activá JavaScript en tu navegador.</noscript>
+    </section>
+
+    <section id="auth" class="auth-layout" hidden aria-label="Acceso a fipephp">
+      <aside class="intro">
+        <a class="brand" href="/app/" aria-label="fipephp, inicio"><span class="brand-mark" aria-hidden="true">f.</span>fipephp</a>
+        <div class="intro-copy">
+          <p class="eyebrow">FINANZAS PERSONALES</p>
+          <h1>Tu dinero, <br>en orden<span class="accent">.</span></h1>
+          <p class="intro-description">Un lugar para entender lo que entra, lo que sale y lo que querés construir.</p>
+          <ul class="features">
+            <li><span aria-hidden="true">01</span>Cuentas y billeteras</li>
+            <li><span aria-hidden="true">02</span>Ingresos y gastos</li>
+            <li><span aria-hidden="true">03</span>Presupuestos mensuales</li>
+          </ul>
+        </div>
+        <p class="intro-footer">Un hábito pequeño. Más claridad cada día.</p>
+      </aside>
+      <div class="auth-content">
+        <div class="auth-card">
+          <p class="eyebrow muted">EMPEZÁ POR VOS</p>
+          <h2 id="auth-title" tabindex="-1">Qué bueno verte.</h2>
+          <p id="auth-description" class="description">Ingresá para acceder a tu cuenta.</p>
+          <div class="tabs" role="tablist" aria-label="Elegir acceso">
+            <button id="login-tab" role="tab" aria-selected="true" aria-controls="login-panel" type="button">Ingresar</button>
+            <button id="register-tab" role="tab" aria-selected="false" aria-controls="register-panel" tabindex="-1" type="button">Crear cuenta</button>
+          </div>
+          <p id="auth-message" class="notice" role="status" aria-live="polite" hidden></p>
+          <div id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+            <form id="login-form" method="post" action="/app/" novalidate>
+              <div class="field"><label for="login-email">Correo electrónico</label>
+                <input id="login-email" name="email" type="email" autocomplete="username" inputmode="email" required aria-describedby="login-email-error" placeholder="vos@ejemplo.com">
+                <p id="login-email-error" class="field-error" hidden></p></div>
+              <div class="field"><label for="login-password">Contraseña</label>
+                <div class="password-wrap"><input id="login-password" name="password" type="password" autocomplete="current-password" required aria-describedby="login-password-error">
+                  <button type="button" class="reveal" data-password="login-password" aria-controls="login-password" aria-pressed="false" aria-label="Mostrar contraseña">Mostrar</button></div>
+                <p id="login-password-error" class="field-error" hidden></p></div>
+              <button id="login-submit" class="primary submit" type="submit" disabled>Ingresar</button>
+            </form>
+          </div>
+          <div id="register-panel" role="tabpanel" aria-labelledby="register-tab" hidden>
+            <form id="register-form" method="post" action="/app/" novalidate>
+              <div class="field"><label for="register-name">Tu nombre</label>
+                <input id="register-name" name="name" type="text" autocomplete="name" required aria-describedby="register-name-error" placeholder="¿Cómo te llamás?">
+                <p id="register-name-error" class="field-error" hidden></p></div>
+              <div class="field"><label for="register-email">Correo electrónico</label>
+                <input id="register-email" name="email" type="email" autocomplete="username" inputmode="email" required aria-describedby="register-email-error" placeholder="vos@ejemplo.com">
+                <p id="register-email-error" class="field-error" hidden></p></div>
+              <div class="field"><label for="register-password">Contraseña</label>
+                <div class="password-wrap"><input id="register-password" name="password" type="password" autocomplete="new-password" required aria-describedby="password-help register-password-error">
+                  <button type="button" class="reveal" data-password="register-password" aria-controls="register-password" aria-pressed="false" aria-label="Mostrar contraseña">Mostrar</button></div>
+                <p id="password-help" class="hint">Entre 12 y 128 caracteres. Podés usar espacios.</p>
+                <p id="register-password-error" class="field-error" hidden></p></div>
+              <button id="register-submit" class="primary submit" type="submit" disabled>Crear mi cuenta</button>
+            </form>
+          </div>
+          <p class="auth-footnote">Tu sesión se mantiene en esta pestaña.<br>Cerrala cuando termines en un equipo compartido.</p>
+        </div>
+        <footer class="page-footer">fipephp <span aria-hidden="true">/</span> Finanzas con intención.</footer>
+      </div>
+    </section>
+
+    <section id="account" class="account-layout" hidden aria-label="Tu cuenta">
+      <aside class="sidebar">
+        <a class="brand" href="/app/" aria-label="fipephp, inicio"><span class="brand-mark" aria-hidden="true">f.</span>fipephp</a>
+        <nav aria-label="Principal"><a href="#account-title" aria-current="page"><span aria-hidden="true">◎</span> Mi cuenta</a></nav>
+        <p class="sidebar-note">Un hábito pequeño.<br>Más claridad cada día.</p>
+      </aside>
+      <div class="account-content">
+        <header class="account-header"><span class="eyebrow muted">TU ESPACIO PERSONAL</span><button id="logout" type="button" class="secondary">Cerrar sesión</button></header>
+        <div class="account-body">
+          <p class="eyebrow muted">MI CUENTA</p>
+          <h1 id="account-title" tabindex="-1">Hola, <span id="user-name"></span><span class="accent-dark">.</span></h1>
+          <p class="description">Este es tu espacio para poner tus finanzas en orden.</p>
+          <p id="account-message" class="notice" role="status" hidden></p>
+          <section class="profile-card" aria-labelledby="profile-title">
+            <div class="card-heading"><span class="profile-symbol" aria-hidden="true">◎</span><div><h2 id="profile-title">Tus datos</h2><p>La información de tu cuenta.</p></div></div>
+            <dl><div><dt>Nombre</dt><dd id="profile-name"></dd></div><div><dt>Correo electrónico</dt><dd id="profile-email"></dd></div><div><dt>Zona horaria</dt><dd id="profile-timezone"></dd></div></dl>
+            <div class="profile-footer"><span class="session-status"><span aria-hidden="true"></span>Sesión activa</span><button id="refresh" type="button" class="text-button">Actualizar datos</button></div>
+          </section>
+          <p class="session-note">Por seguridad, tu sesión vence a las 24 horas del ingreso. Podés cerrarla cuando quieras.</p>
+        </div>
+        <footer class="page-footer">fipephp <span aria-hidden="true">/</span> Finanzas con intención.</footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

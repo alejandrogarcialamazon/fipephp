@@ -16,8 +16,11 @@ final class WebPage
             '/app/assets/app.js' => 'text/javascript; charset=utf-8',
             '/app/assets/api.js' => 'text/javascript; charset=utf-8',
             '/app/assets/session.js' => 'text/javascript; charset=utf-8',
+            '/app/assets/dashboard.js' => 'text/javascript; charset=utf-8',
+            '/app/assets/money.js' => 'text/javascript; charset=utf-8',
             '/app/assets/styles.css' => 'text/css; charset=utf-8',
             '/app/assets/favicon.svg' => 'image/svg+xml',
+            '/app/assets/chevron.svg' => 'image/svg+xml',
         ];
         if (!in_array($path, ['/', '/app', '/app/', '/app/index.php'], true) && !isset($assets[$path])) {
             return false;

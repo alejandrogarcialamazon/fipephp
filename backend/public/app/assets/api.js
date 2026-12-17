@@ -6,8 +6,11 @@ export class ApiError extends Error {
 }
 
 // No retries automáticos: un POST puede haber sido confirmado antes de un corte de red.
-export async function request(path, {method = 'GET', body, token} = {}) {
+export async function request(path, {method = 'GET', body, token, signal, withMeta = false} = {}) {
   const controller = new AbortController();
+  const abort = () => controller.abort();
+  signal?.addEventListener('abort', abort, {once: true});
+  if (signal?.aborted) abort();
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     const headers = {Accept: 'application/json'};
@@ -38,9 +41,13 @@ export async function request(path, {method = 'GET', body, token} = {}) {
     if (payload.error !== null || payload.data === null) {
       throw new ApiError('El servidor devolvió una respuesta inesperada.', {code: 'INVALID_RESPONSE'});
     }
-    return payload.data;
+    return withMeta ? {data: payload.data, meta: payload.meta} : payload.data;
   } catch (error) {
+    if (signal?.aborted) throw new ApiError('Consulta cancelada.', {code: 'CANCELLED'});
     if (error instanceof ApiError) throw error;
     throw new ApiError('No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.');
-  } finally { clearTimeout(timeout); }
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener('abort', abort);
+  }
 }

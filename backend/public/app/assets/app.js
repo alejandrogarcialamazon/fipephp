@@ -1,11 +1,27 @@
 import {request, ApiError} from './api.js';
 import {clearSession, loadSession, saveSession, validSession} from './session.js';
+import {createDashboard} from './dashboard.js';
 
 const $ = id => document.getElementById(id);
 let current = null;
 let revision = 0;
 let expiryTimer;
 let busy = false;
+let dashboardToken = null;
+const dashboard = createDashboard({
+  getSession: () => current,
+  onUnauthorized: () => endLocal('Tu sesión venció o fue cerrada. Ingresá de nuevo.', 'error'),
+});
+
+function section(name, focus = false) {
+  for (const item of ['dashboard', 'profile']) {
+    $(`${item}-panel`).hidden = item !== name;
+    if (item === name) $(`nav-${item}`).setAttribute('aria-current', 'page');
+    else $(`nav-${item}`).removeAttribute('aria-current');
+  }
+  document.title = name === 'dashboard' ? 'Resumen · fipephp' : 'Mi cuenta · fipephp';
+  if (focus) $(name === 'dashboard' ? 'dashboard-title' : 'account-title').focus();
+}
 
 function notice(id, text = '', tone = 'success') {
   const element = $(id);
@@ -15,7 +31,7 @@ function notice(id, text = '', tone = 'success') {
 }
 function view(id) {
   for (const name of ['boot', 'auth', 'account']) $(name).hidden = name !== id;
-  document.title = id === 'account' ? 'Mi cuenta · fipephp' : 'fipephp · Tus finanzas personales';
+  document.title = id === 'account' ? ($('dashboard-panel').hidden ? 'Mi cuenta · fipephp' : 'Resumen · fipephp') : 'fipephp · Tus finanzas personales';
 }
 function clearPasswords() {
   for (const input of document.querySelectorAll('input[autocomplete$="password"]')) {
@@ -53,8 +69,8 @@ function tab(mode, focus = false) {
 }
 function setBusy(value, mode) {
   busy = value;
-  for (const button of document.querySelectorAll('.tabs button, form button, #logout, #refresh, #retry, #recovery-logout')) button.disabled = value;
-  for (const form of document.querySelectorAll('form')) form.setAttribute('aria-busy', String(value));
+  for (const button of document.querySelectorAll('.tabs button, #auth form button, #logout, #refresh, #retry, #recovery-logout')) button.disabled = value;
+  for (const form of document.querySelectorAll('#auth form')) form.setAttribute('aria-busy', String(value));
   $('login-submit').textContent = value && mode === 'login' ? 'Ingresando…' : 'Ingresar';
   $('register-submit').textContent = value && mode === 'register' ? 'Creando cuenta…' : 'Crear mi cuenta';
 }
@@ -63,6 +79,8 @@ function endLocal(message, tone = 'success') {
   clearTimeout(expiryTimer);
   clearSession();
   current = null;
+  dashboard.clear();
+  dashboardToken = null;
   for (const id of ['user-name', 'profile-name', 'profile-email', 'profile-timezone']) $(id).textContent = '';
   clearPasswords();
   // El cambio de vista puede ocurrir mientras hay una petición pendiente.
@@ -91,7 +109,12 @@ function profile(user, focus = false) {
   notice('account-message');
   view('account');
   armExpiry();
-  if (focus) $('account-title').focus();
+  if (current && dashboardToken !== current.token) {
+    dashboardToken = current.token;
+    section('dashboard');
+    dashboard.start(user.timezone);
+  }
+  if (focus) $($('dashboard-panel').hidden ? 'account-title' : 'dashboard-title').focus();
 }
 function errorText(error, mode) {
   if (error.status === 429) {
@@ -163,6 +186,8 @@ async function restore() {
   if (!current) { endLocal(''); return; }
   const attempt = ++revision;
   const token = current.token;
+  dashboard.clear();
+  dashboardToken = null;
   view('boot');
   $('recovery').hidden = true;
   $('boot-message').textContent = 'Estamos comprobando tu sesión.';
@@ -184,6 +209,7 @@ async function logout() {
   if (busy || !current) return;
   const attempt = ++revision;
   const token = current.token;
+  dashboard.clear();
   setBusy(true);
   let message = 'Cerraste tu sesión. Hasta la próxima.';
   let tone = 'success';
@@ -232,6 +258,10 @@ $('logout').addEventListener('click', logout);
 $('recovery-logout').addEventListener('click', logout);
 $('retry').addEventListener('click', restore);
 $('refresh').addEventListener('click', refresh);
+for (const name of ['dashboard', 'profile']) $(`nav-${name}`).addEventListener('click', event => {
+  event.preventDefault();
+  section(name, true);
+});
 // Una página restaurada por el historial vuelve a consultar la sesión real.
 window.addEventListener('pageshow', event => { if (event.persisted) { setBusy(false); restore(); } });
 document.addEventListener('visibilitychange', () => {

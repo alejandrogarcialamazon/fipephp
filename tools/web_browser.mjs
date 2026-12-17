@@ -23,7 +23,11 @@ page.on('pageerror', error => jsErrors.push(error.name));
 page.on('console', message => { if (message.type() === 'error' && /Content Security Policy|Refused to/.test(message.text())) jsErrors.push('CSP'); });
 const email = prefix + 'web@example.invalid';
 const password = ' ' + '🔐'.repeat(126) + ' '; // 128 caracteres Unicode, sin truncar espacios.
-async function visible(id) { await page.locator('#' + id).waitFor({state: 'visible'}); check(true, id); }
+async function visible(id) {
+  await page.locator('#' + id).waitFor({state: 'visible'});
+  if (id === 'account') await page.locator('#nav-profile').click();
+  check(true, id);
+}
 async function login() {
   await page.locator('#login-email').fill(email);
   await page.locator('#login-password').fill(password);

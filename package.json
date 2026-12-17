@@ -2,6 +2,6 @@
   "name": "fipephp",
   "private": true,
   "type": "module",
-  "scripts": {"test:web": "node tools/web_browser.mjs"},
+  "scripts": {"test": "node --test tools/money.test.mjs", "test:web": "node tools/web_browser.mjs"},
   "devDependencies": {"playwright": "1.66.0"}
 }

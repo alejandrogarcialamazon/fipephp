@@ -85,12 +85,40 @@
     <section id="account" class="account-layout" hidden aria-label="Tu cuenta">
       <aside class="sidebar">
         <a class="brand" href="/app/" aria-label="fipephp, inicio"><span class="brand-mark" aria-hidden="true">f.</span>fipephp</a>
-        <nav aria-label="Principal"><a href="#account-title" aria-current="page"><span aria-hidden="true">◎</span> Mi cuenta</a></nav>
+        <nav aria-label="Principal">
+          <a id="nav-dashboard" href="#dashboard-title" aria-current="page"><span aria-hidden="true">▥</span> Resumen</a>
+          <a id="nav-profile" href="#account-title"><span aria-hidden="true">◎</span> Mi cuenta</a>
+        </nav>
         <p class="sidebar-note">Un hábito pequeño.<br>Más claridad cada día.</p>
       </aside>
       <div class="account-content">
         <header class="account-header"><span class="eyebrow muted">TU ESPACIO PERSONAL</span><button id="logout" type="button" class="secondary">Cerrar sesión</button></header>
-        <div class="account-body">
+        <section id="dashboard-panel" class="dashboard-body" aria-labelledby="dashboard-title">
+          <p class="eyebrow muted">RESUMEN</p>
+          <h1 id="dashboard-title" tabindex="-1">Tus finanzas, más claras<span class="accent-dark">.</span></h1>
+          <p class="description">Mirá cómo se mueve tu dinero, una moneda a la vez.</p>
+          <form id="summary-form" class="summary-filters" method="get" action="/app/" novalidate>
+            <div class="field"><label for="summary-from">Desde</label>
+              <input id="summary-from" name="from" type="date" min="1900-01-01" max="9999-12-31" required aria-describedby="summary-from-error">
+              <p id="summary-from-error" class="field-error" hidden></p></div>
+            <div class="field"><label for="summary-to">Hasta</label>
+              <input id="summary-to" name="to" type="date" min="1900-01-01" max="9999-12-31" required aria-describedby="summary-to-error">
+              <p id="summary-to-error" class="field-error" hidden></p></div>
+            <div class="field"><label for="summary-currency">Moneda</label>
+              <select id="summary-currency" name="currency" aria-describedby="summary-currency-error"><option value="">Todas</option><option value="ARS">ARS · Pesos</option><option value="USD">USD · Dólares</option></select>
+              <p id="summary-currency-error" class="field-error" hidden></p></div>
+            <button id="summary-submit" class="primary" type="submit">Aplicar filtros</button>
+          </form>
+          <p id="summary-status" class="summary-status" role="status" aria-live="polite"></p>
+          <div id="summary-error" class="summary-error" hidden><p id="summary-error-text" role="alert"></p><button id="summary-retry" class="secondary" type="button">Reintentar consulta</button></div>
+          <p id="summary-warning" class="notice" role="status" hidden></p>
+          <div id="summary-output" aria-busy="false">
+            <div id="summary-empty" class="summary-empty" hidden><span aria-hidden="true">▥</span><h2>Todavía no hay cuentas para esta selección.</h2><p>Los balances aparecerán cuando tengas una cuenta registrada en la moneda elegida.</p></div>
+            <div id="summary-currencies"></div>
+          </div>
+          <p class="summary-note">El saldo corresponde al último día del período. Las transferencias entre tus cuentas no cambian el total. Se incluyen cuentas y categorías archivadas.</p>
+        </section>
+        <section id="profile-panel" class="account-body" aria-labelledby="account-title" hidden>
           <p class="eyebrow muted">MI CUENTA</p>
           <h1 id="account-title" tabindex="-1">Hola, <span id="user-name"></span><span class="accent-dark">.</span></h1>
           <p class="description">Este es tu espacio para poner tus finanzas en orden.</p>
@@ -101,7 +129,7 @@
             <div class="profile-footer"><span class="session-status"><span aria-hidden="true"></span>Sesión activa</span><button id="refresh" type="button" class="text-button">Actualizar datos</button></div>
           </section>
           <p class="session-note">Por seguridad, tu sesión vence a las 24 horas del ingreso. Podés cerrarla cuando quieras.</p>
-        </div>
+        </section>
         <footer class="page-footer">fipephp <span aria-hidden="true">/</span> Finanzas con intención.</footer>
       </div>
     </section>

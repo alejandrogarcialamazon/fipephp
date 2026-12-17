@@ -7,17 +7,18 @@ su despliegue dockerizado en una VM OCI.
 Repositorio: [alejandrogarcialamazon/fipephp](https://github.com/alejandrogarcialamazon/fipephp).
 Licencia: ver [LICENSE](LICENSE), conservada del repositorio original.
 
-Estado actual: **Fase 3, etapa 3.1 completada**. Backend PHP con salud HTTP,
+Estado actual: **Fase 3, etapa 3.2 completada**. Backend PHP con salud HTTP,
 auth, cuentas/categorías, monedas y movimientos/transferencias con idempotencia.
 Resumen/balance y presupuestos mensuales implementados. Web responsive en `/app/`
-con registro, acceso, sesión, consulta de perfil y cierre de sesión.
-Ver [la guía web](docs/frontend-etapa-3.1.md) para ejecutar y probar esta entrega.
+con registro, acceso, sesión, perfil y dashboard de balance/categorías por período
+y moneda. Ver [la guía del dashboard](docs/frontend-etapa-3.2.md) para ejecutar y
+probar esta entrega, y [autenticación web](docs/frontend-etapa-3.1.md) para el acceso.
 
 | Componente | Estado |
 |---|---|
 | Modelo SQL y contrato REST | Implementados y validados |
 | Backend PHP | Funcionalidad REST completa: auth, catálogos, movimientos, resumen y presupuestos |
-| Frontend web HTML/CSS/JS | Etapa 3.1: estructura responsive y autenticación; dashboard/movimientos pendientes |
+| Frontend web HTML/CSS/JS | Etapa 3.2: acceso y dashboard exacto por moneda/categoría; gestión y movimientos pendientes |
 | Android Kotlin/MVVM | Pendiente, fase 4 |
 | Integración final, seguridad, OCI y mantenimiento | Pendiente, fase 5 |
 
@@ -55,6 +56,7 @@ interna. La topología, recursos, secretos y respaldos se resolverán en fase 5.
 - `docs/backend-etapa-2.5.md`: resumen/balance por período, monedas y categorías.
 - `docs/backend-etapa-2.6.md`: presupuestos mensuales, gasto acumulado y disponible.
 - `docs/frontend-etapa-3.1.md`: acceso web responsive, sesión y pruebas de navegador.
+- `docs/frontend-etapa-3.2.md`: dashboard de balance, período, monedas y categorías.
 - `backend/public/app/`, `backend/resources/web/`: módulos JS, CSS y plantilla HTML locales.
 
 ### Modelo
@@ -263,5 +265,24 @@ No hay migraciones ni cambios al contrato REST `1.0.0-draft.8`. Playwright es un
 dependencia exclusiva de desarrollo para probar los flujos con Chrome y una base
 desechable. La guía incluye comandos y límites de la verificación.
 
-Siguiente etapa, tras confirmación: **Fase 3, etapa 3.2**, dashboard de balance
-y categorías. Android, despliegue OCI y mantenimiento conservan sus fases previstas.
+Esta base se extendió, con confirmación, en etapa 3.2.
+
+### Fase 3 — etapa 3.2 completada
+
+El acceso abre Resumen; Mi cuenta conserva perfil y cierre de sesión. El dashboard
+consulta apertura, ingresos, gastos, neto y cierre por moneda, con fechas inclusivas,
+desglose y proporciones de categorías. Las categorías archivadas conservan su nombre
+e identificación. Se consultan todas las páginas del catálogo, incluyendo archivadas.
+
+Los importes siguen siendo strings; el formato agrupa dígitos sin convertir a float
+y las verificaciones/proporciones usan BigInt de centavos. ARS y USD permanecen
+separados. El mes inicial usa la zona del usuario. Los cambios de filtro cancelan
+la consulta anterior y eliminan sus resultados; 401/logout limpian los datos.
+
+No hay migraciones ni cambios al contrato REST `1.0.0-draft.8`. Pasaron las pruebas
+SQL/OpenAPI, 87 aserciones PHP, 3777 HTTP, las cinco pruebas Node de dinero/fechas y
+las suites Chrome de autenticación y dashboard. La guía registra alcance y evidencia.
+
+Siguiente etapa, tras confirmación: **Fase 3, etapa 3.3**, gestión web de cuentas y
+categorías, antes del registro/listado de movimientos. Android, OCI y mantenimiento
+conservan sus fases previstas. La ejecución Docker/Apache sigue pendiente de Engine.

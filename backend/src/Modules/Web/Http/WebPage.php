@@ -17,6 +17,7 @@ final class WebPage
             '/app/assets/api.js' => 'text/javascript; charset=utf-8',
             '/app/assets/session.js' => 'text/javascript; charset=utf-8',
             '/app/assets/dashboard.js' => 'text/javascript; charset=utf-8',
+            '/app/assets/catalog.js' => 'text/javascript; charset=utf-8',
             '/app/assets/money.js' => 'text/javascript; charset=utf-8',
             '/app/assets/styles.css' => 'text/css; charset=utf-8',
             '/app/assets/favicon.svg' => 'image/svg+xml',

@@ -6,14 +6,14 @@ export class ApiError extends Error {
 }
 
 // No retries automáticos: un POST puede haber sido confirmado antes de un corte de red.
-export async function request(path, {method = 'GET', body, token, signal, withMeta = false} = {}) {
+export async function request(path, {method = 'GET', body, token, signal, withMeta = false, headers: extraHeaders = {}} = {}) {
   const controller = new AbortController();
   const abort = () => controller.abort();
   signal?.addEventListener('abort', abort, {once: true});
   if (signal?.aborted) abort();
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
-    const headers = {Accept: 'application/json'};
+    const headers = {...extraHeaders, Accept: 'application/json'};
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = `Bearer ${token}`;
     const response = await fetch(`/api/v1${path}`, {

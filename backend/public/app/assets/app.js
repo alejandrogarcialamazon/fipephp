@@ -1,6 +1,7 @@
 import {request, ApiError} from './api.js';
 import {clearSession, loadSession, saveSession, validSession} from './session.js';
 import {createDashboard} from './dashboard.js';
+import {createCatalog} from './catalog.js';
 
 const $ = id => document.getElementById(id);
 let current = null;
@@ -8,19 +9,30 @@ let revision = 0;
 let expiryTimer;
 let busy = false;
 let dashboardToken = null;
+let dashboardDirty = false;
+let activeSection = 'dashboard';
 const dashboard = createDashboard({
   getSession: () => current,
   onUnauthorized: () => endLocal('Tu sesión venció o fue cerrada. Ingresá de nuevo.', 'error'),
 });
+const catalog = createCatalog({
+  getSession: () => current,
+  onUnauthorized: () => endLocal('Tu sesión venció o fue cerrada. Ingresá de nuevo.', 'error'),
+  onChanged: () => { dashboard.clear(); dashboardDirty = true; },
+});
 
 function section(name, focus = false) {
-  for (const item of ['dashboard', 'profile']) {
-    $(`${item}-panel`).hidden = item !== name;
+  if (!catalog.canLeave()) return;
+  if (['accounts', 'categories'].includes(name)) catalog.open(name);
+  activeSection = name;
+  for (const item of ['dashboard', 'profile', 'catalog']) $(`${item}-panel`).hidden = item !== (['accounts', 'categories'].includes(name) ? 'catalog' : name);
+  for (const item of ['dashboard', 'profile', 'accounts', 'categories']) {
     if (item === name) $(`nav-${item}`).setAttribute('aria-current', 'page');
     else $(`nav-${item}`).removeAttribute('aria-current');
   }
-  document.title = name === 'dashboard' ? 'Resumen · fipephp' : 'Mi cuenta · fipephp';
-  if (focus) $(name === 'dashboard' ? 'dashboard-title' : 'account-title').focus();
+  document.title = `${{dashboard: 'Resumen', profile: 'Mi cuenta', accounts: 'Cuentas', categories: 'Categorías'}[name]} · fipephp`;
+  if (name === 'dashboard' && dashboardDirty) { dashboardDirty = false; dashboard.refresh(); }
+  if (focus) $(name === 'dashboard' ? 'dashboard-title' : name === 'profile' ? 'account-title' : 'catalog-title').focus();
 }
 
 function notice(id, text = '', tone = 'success') {
@@ -31,7 +43,7 @@ function notice(id, text = '', tone = 'success') {
 }
 function view(id) {
   for (const name of ['boot', 'auth', 'account']) $(name).hidden = name !== id;
-  document.title = id === 'account' ? ($('dashboard-panel').hidden ? 'Mi cuenta · fipephp' : 'Resumen · fipephp') : 'fipephp · Tus finanzas personales';
+  document.title = id === 'account' ? `${{dashboard: 'Resumen', profile: 'Mi cuenta', accounts: 'Cuentas', categories: 'Categorías'}[activeSection]} · fipephp` : 'fipephp · Tus finanzas personales';
 }
 function clearPasswords() {
   for (const input of document.querySelectorAll('input[autocomplete$="password"]')) {
@@ -80,6 +92,8 @@ function endLocal(message, tone = 'success') {
   clearSession();
   current = null;
   dashboard.clear();
+  catalog.clear();
+  dashboardDirty = false;
   dashboardToken = null;
   for (const id of ['user-name', 'profile-name', 'profile-email', 'profile-timezone']) $(id).textContent = '';
   clearPasswords();
@@ -111,6 +125,7 @@ function profile(user, focus = false) {
   armExpiry();
   if (current && dashboardToken !== current.token) {
     dashboardToken = current.token;
+    dashboardDirty = false;
     section('dashboard');
     dashboard.start(user.timezone);
   }
@@ -187,6 +202,7 @@ async function restore() {
   const attempt = ++revision;
   const token = current.token;
   dashboard.clear();
+  catalog.clear();
   dashboardToken = null;
   view('boot');
   $('recovery').hidden = true;
@@ -210,6 +226,7 @@ async function logout() {
   const attempt = ++revision;
   const token = current.token;
   dashboard.clear();
+  catalog.clear();
   setBusy(true);
   let message = 'Cerraste tu sesión. Hasta la próxima.';
   let tone = 'success';
@@ -258,7 +275,7 @@ $('logout').addEventListener('click', logout);
 $('recovery-logout').addEventListener('click', logout);
 $('retry').addEventListener('click', restore);
 $('refresh').addEventListener('click', refresh);
-for (const name of ['dashboard', 'profile']) $(`nav-${name}`).addEventListener('click', event => {
+for (const name of ['dashboard', 'profile', 'accounts', 'categories']) $(`nav-${name}`).addEventListener('click', event => {
   event.preventDefault();
   section(name, true);
 });

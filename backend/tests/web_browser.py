@@ -14,5 +14,8 @@ try:
         db_action('reset_limits')
         subprocess.run(['node', str(ROOT / 'tools/dashboard_browser.mjs'), base], check=True, cwd=ROOT,
                        env={**os.environ, 'WEB_TEST_PREFIX': prefix, 'PHP_TEST_BIN': args.php_bin})
+        db_action('reset_limits')
+        subprocess.run(['node', str(ROOT / 'tools/catalog_browser.mjs'), base], check=True, cwd=ROOT,
+                       env={**os.environ, 'WEB_TEST_PREFIX': prefix, 'PHP_TEST_BIN': args.php_bin})
 finally:
     db_action('cleanup', prefix=prefix)

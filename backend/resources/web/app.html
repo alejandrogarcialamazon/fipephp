@@ -87,6 +87,8 @@
         <a class="brand" href="/app/" aria-label="fipephp, inicio"><span class="brand-mark" aria-hidden="true">f.</span>fipephp</a>
         <nav aria-label="Principal">
           <a id="nav-dashboard" href="#dashboard-title" aria-current="page"><span aria-hidden="true">▥</span> Resumen</a>
+          <a id="nav-accounts" href="#catalog-title"><span aria-hidden="true">▣</span> Cuentas</a>
+          <a id="nav-categories" href="#catalog-title"><span aria-hidden="true">◈</span> Categorías</a>
           <a id="nav-profile" href="#account-title"><span aria-hidden="true">◎</span> Mi cuenta</a>
         </nav>
         <p class="sidebar-note">Un hábito pequeño.<br>Más claridad cada día.</p>
@@ -118,6 +120,30 @@
           </div>
           <p class="summary-note">El saldo corresponde al último día del período. Las transferencias entre tus cuentas no cambian el total. Se incluyen cuentas y categorías archivadas.</p>
         </section>
+        <section id="catalog-panel" class="catalog-body" aria-labelledby="catalog-title" hidden>
+          <p class="eyebrow muted">ORGANIZÁ TUS FINANZAS</p>
+          <h1 id="catalog-title" tabindex="-1">Tus cuentas<span class="accent-dark">.</span></h1>
+          <p id="catalog-description" class="description"></p>
+          <p id="catalog-message" class="notice" role="status" hidden></p>
+          <div id="catalog-conflict" class="catalog-alert" hidden><p role="alert">Los datos cambiaron en otra sesión. Cargar la versión actual reemplaza el borrador; revisala antes de confirmar otra operación.</p><button id="catalog-reload" type="button" class="secondary">Cargar versión actual</button><button id="catalog-discard" type="button" class="secondary">Cancelar operación</button></div>
+          <div id="catalog-uncertain" class="catalog-alert" hidden><p role="alert">No pudimos confirmar el resultado. La operación puede haberse guardado. Revisá el estado antes de volver a intentarlo.</p><button id="catalog-review" type="button" class="secondary">Revisar estado</button></div>
+          <section class="catalog-editor" aria-labelledby="catalog-form-title">
+            <div><h2 id="catalog-form-title">Crear cuenta</h2><p id="catalog-form-help">Elegí un nombre para reconocerla fácilmente.</p></div>
+            <form id="catalog-form" method="post" action="/app/" novalidate>
+              <div class="field catalog-name-field"><label for="catalog-name">Nombre</label><input id="catalog-name" name="name" autocomplete="off" required aria-describedby="catalog-name-help catalog-name-error"><p id="catalog-name-help" class="hint">Entre 1 y 100 caracteres.</p><p id="catalog-name-error" class="field-error" hidden></p></div>
+              <div id="catalog-type-field" class="field"><label for="catalog-type">Tipo de cuenta</label><select id="catalog-type" name="type" aria-describedby="catalog-type-error"><option value="bank">Banco</option><option value="cash">Efectivo</option><option value="wallet">Billetera</option></select><p id="catalog-type-error" class="field-error" hidden></p></div>
+              <div id="catalog-currency-field" class="field"><label for="catalog-currency">Moneda</label><select id="catalog-currency" name="currency" aria-describedby="catalog-currency-error"><option value="ARS">ARS · Pesos</option><option value="USD">USD · Dólares</option></select><p id="catalog-currency-error" class="field-error" hidden></p></div>
+              <div id="catalog-kind-field" class="field" hidden><label for="catalog-kind">Tipo de categoría</label><select id="catalog-kind" name="kind" aria-describedby="catalog-kind-error"><option value="expense">Gasto</option><option value="income">Ingreso</option></select><p id="catalog-kind-error" class="field-error" hidden></p></div>
+              <div class="catalog-form-actions"><button id="catalog-save" type="submit" class="primary">Crear cuenta</button><button id="catalog-cancel" type="button" class="secondary" hidden>Cancelar edición</button></div>
+            </form>
+          </section>
+          <div class="catalog-list-heading"><h2>Tu listado</h2><button id="catalog-refresh" class="text-button" type="button">Actualizar lista</button></div>
+          <div class="catalog-filters"><div class="field"><label for="catalog-archived">Estado</label><select id="catalog-archived"><option value="false">Activas</option><option value="true">Archivadas</option><option value="all">Todas</option></select></div><div id="catalog-filter-kind-field" class="field" hidden><label for="catalog-filter-kind">Tipo de categoría</label><select id="catalog-filter-kind"><option value="">Todos</option><option value="expense">Gastos</option><option value="income">Ingresos</option></select></div></div>
+          <p id="catalog-status" class="summary-status" role="status" aria-live="polite"></p>
+          <div id="catalog-list" aria-busy="false"><div id="catalog-empty" class="summary-empty" hidden><h2>Sin resultados para estos filtros.</h2><p id="catalog-empty-description"></p></div><div class="catalog-table-wrap"><table id="catalog-table" class="catalog-table" hidden><caption id="catalog-caption" class="visually-hidden"></caption><thead><tr><th scope="col">Nombre</th><th scope="col">Tipo</th><th id="catalog-balance-heading" scope="col">Saldo actual</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead><tbody id="catalog-rows"></tbody></table></div></div>
+          <div class="catalog-pagination" aria-label="Páginas del listado"><button id="catalog-previous" type="button" class="secondary" disabled>Anterior</button><span id="catalog-page" role="status"></span><button id="catalog-next" type="button" class="secondary" disabled>Siguiente</button></div>
+          <p class="summary-note">Archivar conserva los movimientos y la historia. Las cuentas conservan su saldo. Podés restaurar los recursos cuando los necesites.</p>
+        </section>
         <section id="profile-panel" class="account-body" aria-labelledby="account-title" hidden>
           <p class="eyebrow muted">MI CUENTA</p>
           <h1 id="account-title" tabindex="-1">Hola, <span id="user-name"></span><span class="accent-dark">.</span></h1>
@@ -134,5 +160,6 @@
       </div>
     </section>
   </main>
+  <dialog id="catalog-dialog" aria-labelledby="catalog-dialog-title" aria-describedby="catalog-dialog-description"><form method="dialog"><h2 id="catalog-dialog-title"></h2><p id="catalog-dialog-name"></p><p id="catalog-dialog-description"></p><div class="dialog-actions"><button id="catalog-dialog-confirm" class="primary" type="button">Confirmar</button><button id="catalog-dialog-cancel" class="secondary" value="cancel">Cancelar</button></div></form></dialog>
 </body>
 </html>

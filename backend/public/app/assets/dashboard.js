@@ -250,6 +250,7 @@ export function createDashboard({getSession, onUnauthorized}) {
   });
   return {
     clear,
+    refresh: load,
     start(timezone) {
       clear();
       fieldErrors();

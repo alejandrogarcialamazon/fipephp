@@ -1,5 +1,8 @@
 # fipephp — Fase 3, etapa 3.2: dashboard de balance y categorías
 
+Registro histórico de etapa 3.2. La entrega vigente añade gestión web de catálogos:
+[frontend-etapa-3.3.md](frontend-etapa-3.3.md).
+
 El login y la recarga de una sesión válida abren **Resumen**. **Mi cuenta** mantiene
 el perfil y su actualización. Esta entrega consulta datos financieros reales; los
 formularios de gestión y movimientos corresponden a etapas posteriores.

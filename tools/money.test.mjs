@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {minorUnits, formatMoney, share} from '../backend/public/app/assets/money.js';
+import {minorUnits, formatMoney, share, normalizeAmount} from '../backend/public/app/assets/money.js';
+import {todayInTimezone} from '../backend/public/app/assets/dates.js';
 import {validDate, monthPeriod} from '../backend/public/app/assets/dashboard.js';
 
 test('agregados mayores que el entero seguro conservan cada centavo y el signo', () => {
@@ -9,6 +10,15 @@ test('agregados mayores que el entero seguro conservan cada centavo y el signo',
   assert.equal(formatMoney('-9007199254740993.01'), '−9.007.199.254.740.993,01');
   assert.equal(minorUnits('-0.01') + minorUnits('0.02'), 1n);
   assert.equal(formatMoney('0.00'), '0,00');
+});
+test('la entrada monetaria admite coma/punto sin redondear ni aceptar miles', () => {
+  for (const [input, expected] of [['1', '1.00'], ['001,2', '1.20'], [' 1250.50 ', '1250.50'], ['0,01', '0.01'], ['99999999999999999,99', '99999999999999999.99']]) assert.equal(normalizeAmount(input), expected);
+  for (const input of ['', '0', '0.00', '1.000', '1,000.00', '1e3', '-0.01', '+1', '100000000000000000', '1.234', '1.', 1.2]) assert.throws(() => normalizeAmount(input));
+});
+test('la fecha del registro respeta el día contable del usuario', () => {
+  const instant = new Date('2026-12-01T01:30:00Z');
+  assert.equal(todayInTimezone('America/Argentina/Buenos_Aires', instant), '2026-11-30');
+  assert.equal(todayInTimezone('Asia/Tokyo', instant), '2026-12-01');
 });
 test('un importe fuera del contrato no se redondea ni se convierte silenciosamente', () => {
   for (const input of [1.1, null, '1', '1.001', '01.00', '1e2', 'NaN', '+1.00']) {

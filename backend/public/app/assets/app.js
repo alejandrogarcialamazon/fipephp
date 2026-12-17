@@ -2,6 +2,7 @@ import {request, ApiError} from './api.js';
 import {clearSession, loadSession, saveSession, validSession} from './session.js';
 import {createDashboard} from './dashboard.js';
 import {createCatalog} from './catalog.js';
+import {createMovements} from './movements.js';
 
 const $ = id => document.getElementById(id);
 let current = null;
@@ -11,6 +12,8 @@ let busy = false;
 let dashboardToken = null;
 let dashboardDirty = false;
 let activeSection = 'dashboard';
+let userTimezone = 'UTC';
+const titles = {dashboard: 'Resumen', profile: 'Mi cuenta', accounts: 'Cuentas', categories: 'Categorías', movements: 'Movimientos'};
 const dashboard = createDashboard({
   getSession: () => current,
   onUnauthorized: () => endLocal('Tu sesión venció o fue cerrada. Ingresá de nuevo.', 'error'),
@@ -20,19 +23,25 @@ const catalog = createCatalog({
   onUnauthorized: () => endLocal('Tu sesión venció o fue cerrada. Ingresá de nuevo.', 'error'),
   onChanged: () => { dashboard.clear(); dashboardDirty = true; },
 });
+const movements = createMovements({
+  getSession: () => current,
+  onUnauthorized: () => endLocal('Tu sesión venció o fue cerrada. Ingresá de nuevo.', 'error'),
+  onChanged: () => { dashboard.clear(); dashboardDirty = true; },
+});
 
 function section(name, focus = false) {
-  if (!catalog.canLeave()) return;
+  if (!catalog.canLeave() || !movements.canLeave()) return;
   if (['accounts', 'categories'].includes(name)) catalog.open(name);
+  if (name === 'movements') movements.open(userTimezone);
   activeSection = name;
-  for (const item of ['dashboard', 'profile', 'catalog']) $(`${item}-panel`).hidden = item !== (['accounts', 'categories'].includes(name) ? 'catalog' : name);
-  for (const item of ['dashboard', 'profile', 'accounts', 'categories']) {
+  for (const item of ['dashboard', 'profile', 'catalog', 'movements']) $(`${item}-panel`).hidden = item !== (['accounts', 'categories'].includes(name) ? 'catalog' : name);
+  for (const item of Object.keys(titles)) {
     if (item === name) $(`nav-${item}`).setAttribute('aria-current', 'page');
     else $(`nav-${item}`).removeAttribute('aria-current');
   }
-  document.title = `${{dashboard: 'Resumen', profile: 'Mi cuenta', accounts: 'Cuentas', categories: 'Categorías'}[name]} · fipephp`;
+  document.title = `${titles[name]} · fipephp`;
   if (name === 'dashboard' && dashboardDirty) { dashboardDirty = false; dashboard.refresh(); }
-  if (focus) $(name === 'dashboard' ? 'dashboard-title' : name === 'profile' ? 'account-title' : 'catalog-title').focus();
+  if (focus) $(name === 'dashboard' ? 'dashboard-title' : name === 'profile' ? 'account-title' : name === 'movements' ? 'movements-title' : 'catalog-title').focus();
 }
 
 function notice(id, text = '', tone = 'success') {
@@ -43,7 +52,7 @@ function notice(id, text = '', tone = 'success') {
 }
 function view(id) {
   for (const name of ['boot', 'auth', 'account']) $(name).hidden = name !== id;
-  document.title = id === 'account' ? `${{dashboard: 'Resumen', profile: 'Mi cuenta', accounts: 'Cuentas', categories: 'Categorías'}[activeSection]} · fipephp` : 'fipephp · Tus finanzas personales';
+  document.title = id === 'account' ? `${titles[activeSection]} · fipephp` : 'fipephp · Tus finanzas personales';
 }
 function clearPasswords() {
   for (const input of document.querySelectorAll('input[autocomplete$="password"]')) {
@@ -93,6 +102,8 @@ function endLocal(message, tone = 'success') {
   current = null;
   dashboard.clear();
   catalog.clear();
+  movements.clear();
+  userTimezone = 'UTC';
   dashboardDirty = false;
   dashboardToken = null;
   for (const id of ['user-name', 'profile-name', 'profile-email', 'profile-timezone']) $(id).textContent = '';
@@ -116,6 +127,7 @@ function validateUser(user) {
 }
 function profile(user, focus = false) {
   validateUser(user);
+  userTimezone = user.timezone;
   $('user-name').textContent = user.name;
   $('profile-name').textContent = user.name;
   $('profile-email').textContent = user.email;
@@ -203,6 +215,7 @@ async function restore() {
   const token = current.token;
   dashboard.clear();
   catalog.clear();
+  movements.clear();
   dashboardToken = null;
   view('boot');
   $('recovery').hidden = true;
@@ -227,6 +240,7 @@ async function logout() {
   const token = current.token;
   dashboard.clear();
   catalog.clear();
+  movements.clear();
   setBusy(true);
   let message = 'Cerraste tu sesión. Hasta la próxima.';
   let tone = 'success';
@@ -275,7 +289,7 @@ $('logout').addEventListener('click', logout);
 $('recovery-logout').addEventListener('click', logout);
 $('retry').addEventListener('click', restore);
 $('refresh').addEventListener('click', refresh);
-for (const name of ['dashboard', 'profile', 'accounts', 'categories']) $(`nav-${name}`).addEventListener('click', event => {
+for (const name of Object.keys(titles)) $(`nav-${name}`).addEventListener('click', event => {
   event.preventDefault();
   section(name, true);
 });

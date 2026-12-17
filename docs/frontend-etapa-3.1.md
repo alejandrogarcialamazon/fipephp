@@ -1,7 +1,7 @@
 # fipephp — Fase 3, etapa 3.1: estructura web y autenticación
 
 Registro histórico de etapa 3.1. La entrega vigente está documentada en
-[frontend-etapa-3.3.md](frontend-etapa-3.3.md).
+[frontend-etapa-3.4.md](frontend-etapa-3.4.md).
 
 Esta entrega implementa acceso y cuenta en HTML5, CSS3 y módulos JavaScript vanilla.
 Incluye registro, login, perfil real, recuperación de sesión y logout. Dashboard,

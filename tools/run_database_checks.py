@@ -14,7 +14,10 @@ parser.add_argument('--bin-dir', type=Path, help='Directorio con postgres, initd
 parser.add_argument('--share-dir', type=Path, help='Archivos de PostgreSQL, solo si initdb no los encuentra.')
 parser.add_argument('--php-bin', type=Path, help='Ejecutar además pruebas PHP/HTTP del backend con este binario.')
 parser.add_argument('--web-tests', action='store_true', help='Añadir pruebas de navegador; requiere --php-bin, npm ci y Chrome.')
+parser.add_argument('--web-only', action='store_true', help='Ejecutar SQL y web sin repetir PHP/HTTP; requiere --php-bin.')
 args = parser.parse_args()
+if args.web_only:
+    args.web_tests = True
 if args.web_tests and not args.php_bin:
     parser.error('--web-tests requiere --php-bin')
 
@@ -85,18 +88,13 @@ with tempfile.TemporaryDirectory(prefix='finanzas-check-', dir='/tmp') as tempor
                                'DB_PORT': '5432', 'DB_NAME': 'postgres', 'DB_USER': 'finanzas_test',
                                'DB_PASSWORD': 'local-test-only', 'DB_SSLMODE': 'disable',
                                'AUTH_TEST_MODE': '1'}
-                subprocess.run([str(args.php_bin), str(ROOT / 'backend/tests/run.php')], env=backend_env, check=True)
-                subprocess.run([sys.executable, str(ROOT / 'backend/tests/http_smoke.py'),
-                                '--php-bin', str(args.php_bin), '--empty-db', 'finanzas_empty'],
-                               env=backend_env, check=True)
-                subprocess.run([sys.executable, str(ROOT / 'backend/tests/catalog_http.py'),
-                                '--php-bin', str(args.php_bin)], env=backend_env, check=True)
-                subprocess.run([sys.executable, str(ROOT / 'backend/tests/transactions_http.py'),
-                                '--php-bin', str(args.php_bin)], env=backend_env, check=True)
-                subprocess.run([sys.executable, str(ROOT / 'backend/tests/summary_http.py'),
-                                '--php-bin', str(args.php_bin)], env=backend_env, check=True)
-                subprocess.run([sys.executable, str(ROOT / 'backend/tests/budgets_http.py'),
-                                '--php-bin', str(args.php_bin)], env=backend_env, check=True)
+                if not args.web_only:
+                    subprocess.run([str(args.php_bin), str(ROOT / 'backend/tests/run.php')], env=backend_env, check=True)
+                    for suite in ['http_smoke.py', 'catalog_http.py', 'transactions_http.py', 'summary_http.py', 'budgets_http.py']:
+                        command = [sys.executable, str(ROOT / 'backend/tests' / suite), '--php-bin', str(args.php_bin)]
+                        if suite == 'http_smoke.py':
+                            command += ['--empty-db', 'finanzas_empty']
+                        subprocess.run(command, env=backend_env, check=True)
                 if args.web_tests:
                     subprocess.run([sys.executable, str(ROOT / 'backend/tests/web_browser.py'),
                                     '--php-bin', str(args.php_bin)], env=backend_env, check=True)

@@ -1,4 +1,12 @@
 // Los importes del contrato son strings con dos decimales. Nunca pasan por Number.
+export function normalizeAmount(input) {
+  if (typeof input !== 'string' || !/^\d{1,17}(?:[.,]\d{1,2})?$/.test(input.trim())) throw new Error('INVALID_AMOUNT');
+  const [whole, fraction = ''] = input.trim().replace(',', '.').split('.');
+  const result = `${whole.replace(/^0+(?=\d)/, '')}.${fraction.padEnd(2, '0')}`;
+  if (minorUnits(result) <= 0n) throw new Error('INVALID_AMOUNT');
+  return result;
+}
+
 export function minorUnits(value) {
   if (typeof value !== 'string' || !/^-?(?:0|[1-9]\d*)\.\d{2}$/.test(value)) throw new Error('INVALID_MONEY');
   const negative = value.startsWith('-');

@@ -18,6 +18,8 @@ final class WebPage
             '/app/assets/session.js' => 'text/javascript; charset=utf-8',
             '/app/assets/dashboard.js' => 'text/javascript; charset=utf-8',
             '/app/assets/catalog.js' => 'text/javascript; charset=utf-8',
+            '/app/assets/movements.js' => 'text/javascript; charset=utf-8',
+            '/app/assets/dates.js' => 'text/javascript; charset=utf-8',
             '/app/assets/money.js' => 'text/javascript; charset=utf-8',
             '/app/assets/styles.css' => 'text/css; charset=utf-8',
             '/app/assets/favicon.svg' => 'image/svg+xml',

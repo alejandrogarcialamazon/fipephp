@@ -1,27 +1,11 @@
 import {request, ApiError} from './api.js';
 import {formatMoney, minorUnits, share} from './money.js';
+import {validDate, monthPeriod} from './dates.js';
+export {validDate, monthPeriod} from './dates.js';
 
 const $ = id => document.getElementById(id);
 const codes = {ARS: 'Pesos argentinos', USD: 'Dólares estadounidenses'};
 const invalidResponse = () => new ApiError('No pudimos interpretar el resumen recibido.', {code: 'INVALID_RESPONSE'});
-
-export function validDate(value) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const [year, month, day] = value.split('-').map(Number);
-  if (year < 1900 || year > 9999) return false;
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
-}
-
-export function monthPeriod(timezone, now = new Date()) {
-  const parts = new Intl.DateTimeFormat('en-CA', {timeZone: timezone, calendar: 'gregory', numberingSystem: 'latn', year: 'numeric', month: '2-digit'}).formatToParts(now);
-  const year = parts.find(part => part.type === 'year').value;
-  const month = parts.find(part => part.type === 'month').value;
-  const last = new Date(Date.UTC(Number(year), Number(month), 0)).getUTCDate();
-  const period = {from: `${year}-${month}-01`, to: `${year}-${month}-${last}`};
-  if (!validDate(period.from) || !validDate(period.to)) throw new Error('INVALID_PERIOD');
-  return period;
-}
 
 function displayDate(value) { return value.split('-').reverse().join('/'); }
 function element(tag, text, className) {

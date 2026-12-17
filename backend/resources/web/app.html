@@ -87,6 +87,7 @@
         <a class="brand" href="/app/" aria-label="fipephp, inicio"><span class="brand-mark" aria-hidden="true">f.</span>fipephp</a>
         <nav aria-label="Principal">
           <a id="nav-dashboard" href="#dashboard-title" aria-current="page"><span aria-hidden="true">▥</span> Resumen</a>
+          <a id="nav-movements" href="#movements-title"><span aria-hidden="true">≡</span> Movimientos</a>
           <a id="nav-accounts" href="#catalog-title"><span aria-hidden="true">▣</span> Cuentas</a>
           <a id="nav-categories" href="#catalog-title"><span aria-hidden="true">◈</span> Categorías</a>
           <a id="nav-profile" href="#account-title"><span aria-hidden="true">◎</span> Mi cuenta</a>
@@ -119,6 +120,41 @@
             <div id="summary-currencies"></div>
           </div>
           <p class="summary-note">El saldo corresponde al último día del período. Las transferencias entre tus cuentas no cambian el total. Se incluyen cuentas y categorías archivadas.</p>
+        </section>
+        <section id="movements-panel" class="catalog-body" aria-labelledby="movements-title" hidden>
+          <p class="eyebrow muted">CADA MOVIMIENTO CUENTA</p>
+          <h1 id="movements-title" tabindex="-1">Tu dinero, día a día<span class="accent-dark">.</span></h1>
+          <p class="description">Registrá lo que entra, lo que sale y lo que movés entre tus cuentas.</p>
+          <p id="movement-message" class="notice" role="status" hidden></p>
+          <div id="movement-pending" class="catalog-alert" hidden><p role="alert">No pudimos confirmar el registro. Podés reintentar el mismo movimiento sin duplicarlo, o consultar el historial antes de registrar otro.</p><button id="movement-retry" class="primary" type="button">Reintentar este registro</button><button id="movement-review" class="secondary" type="button">Consultar historial</button></div>
+          <section class="catalog-editor" aria-labelledby="movement-form-title">
+            <div class="movement-form-heading"><div><h2 id="movement-form-title">Registrar movimiento</h2><p>La moneda se toma de la cuenta de origen.</p></div><button id="movement-references" class="text-button" type="button">Actualizar cuentas y categorías</button></div>
+            <p id="movement-setup" class="hint" role="status"></p>
+            <form id="movement-form" method="post" action="/app/" novalidate>
+              <div class="field"><label for="movement-kind">Tipo</label><select id="movement-kind" name="kind"><option value="expense">Gasto</option><option value="income">Ingreso</option><option value="transfer">Transferencia</option></select></div>
+              <div class="field"><label for="movement-account_id">Cuenta de origen</label><select id="movement-account_id" name="account_id" required aria-describedby="movement-account_id-error"></select><p id="movement-account_id-error" class="field-error" hidden></p></div>
+              <div class="field"><label for="movement-amount">Importe <span id="movement-currency"></span></label><input id="movement-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" required aria-describedby="movement-amount-help movement-amount-error" placeholder="0,00"><p id="movement-amount-help" class="hint">Sin separadores de miles. Ej.: 1250,50.</p><p id="movement-amount-error" class="field-error" hidden></p></div>
+              <div class="field"><label for="movement-occurred_on">Fecha</label><input id="movement-occurred_on" name="occurred_on" type="date" min="1900-01-01" max="9999-12-31" required aria-describedby="movement-occurred_on-error"><p id="movement-occurred_on-error" class="field-error" hidden></p></div>
+              <div id="movement-category-field" class="field"><label for="movement-category_id">Categoría</label><select id="movement-category_id" name="category_id" required aria-describedby="movement-category_id-error"></select><p id="movement-category_id-error" class="field-error" hidden></p></div>
+              <div id="movement-destination-field" class="field" hidden><label for="movement-destination_account_id">Cuenta de destino</label><select id="movement-destination_account_id" name="destination_account_id" aria-describedby="movement-destination_account_id-error"></select><p id="movement-destination_account_id-error" class="field-error" hidden></p></div>
+              <div class="field movement-description-field"><label for="movement-description">Descripción (opcional)</label><textarea id="movement-description" name="description" rows="2" aria-describedby="movement-description-help movement-description-error"></textarea><p id="movement-description-help" class="hint">Hasta 500 caracteres. Se conservan espacios y saltos de línea.</p><p id="movement-description-error" class="field-error" hidden></p></div>
+              <div class="catalog-form-actions"><button id="movement-save" type="submit" class="primary" disabled>Registrar movimiento</button></div>
+            </form>
+          </section>
+          <div class="catalog-list-heading"><h2>Tu historial</h2><button id="movement-refresh" class="text-button" type="button">Actualizar listado</button></div>
+          <form id="movement-filters" class="movement-filters" method="get" action="/app/" novalidate>
+            <div class="field"><label for="movement-filter-from">Desde</label><input id="movement-filter-from" name="from" type="date" min="1900-01-01" max="9999-12-31" aria-describedby="movement-filter-from-error"><p id="movement-filter-from-error" class="field-error" hidden></p></div>
+            <div class="field"><label for="movement-filter-to">Hasta</label><input id="movement-filter-to" name="to" type="date" min="1900-01-01" max="9999-12-31" aria-describedby="movement-filter-to-error"><p id="movement-filter-to-error" class="field-error" hidden></p></div>
+            <div class="field"><label for="movement-filter-kind">Tipo</label><select id="movement-filter-kind" name="kind"><option value="">Todos</option><option value="expense">Gastos</option><option value="income">Ingresos</option><option value="transfer">Transferencias</option></select></div>
+            <div class="field"><label for="movement-filter-currency">Moneda</label><select id="movement-filter-currency" name="currency"><option value="">Todas</option><option value="ARS">ARS</option><option value="USD">USD</option></select></div>
+            <div class="field"><label for="movement-filter-account_id">Cuenta (origen o destino)</label><select id="movement-filter-account_id" name="account_id"></select></div>
+            <div class="field"><label for="movement-filter-category_id">Categoría</label><select id="movement-filter-category_id" name="category_id"></select></div>
+            <div class="catalog-form-actions"><button id="movement-apply" class="primary" type="submit">Aplicar filtros</button><button id="movement-reset" class="secondary" type="button">Ver todo el historial</button></div>
+          </form>
+          <p id="movement-status" class="summary-status" role="status" aria-live="polite"></p>
+          <div id="movement-list" aria-busy="false"><div id="movement-empty" class="summary-empty" hidden><h2>Sin movimientos para esta selección.</h2><p>Registrá un movimiento o probá otros filtros.</p></div><table id="movement-table" class="movement-table" hidden><caption class="visually-hidden">Movimientos propios, ordenados por fecha e ID descendentes</caption><thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Detalle</th><th scope="col">Importe</th></tr></thead><tbody id="movement-rows"></tbody></table></div>
+          <div class="catalog-pagination"><button id="movement-previous" class="secondary" type="button" disabled>Anterior</button><span id="movement-page" role="status"></span><button id="movement-next" class="secondary" type="button" disabled>Siguiente</button></div>
+          <p class="summary-note">Las transferencias se muestran una sola vez y no son ingresos ni gastos. Cada importe conserva su moneda.</p>
         </section>
         <section id="catalog-panel" class="catalog-body" aria-labelledby="catalog-title" hidden>
           <p class="eyebrow muted">ORGANIZÁ TUS FINANZAS</p>

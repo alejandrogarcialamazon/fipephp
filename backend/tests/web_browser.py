@@ -6,10 +6,11 @@ from http_support import ROOT, args, db_action, server
 
 prefix = 'auth_' + uuid.uuid4().hex + '_'
 suites = {'auth': 'web_browser.mjs', 'dashboard': 'dashboard_browser.mjs',
-          'catalog': 'catalog_browser.mjs', 'movements': 'movements_browser.mjs'}
+          'catalog': 'catalog_browser.mjs', 'movements': 'movements_browser.mjs',
+          'movement_actions': 'movement_actions_browser.mjs'}
 selected = os.environ.get('WEB_TEST_SUITES', ','.join(suites)).split(',')
 if not selected or any(name not in suites for name in selected):
-    raise SystemExit('WEB_TEST_SUITES debe contener auth,dashboard,catalog,movements o una selección de esos nombres.')
+    raise SystemExit('WEB_TEST_SUITES admite auth,dashboard,catalog,movements,movement_actions separados por comas.')
 try:
     db_action('reset_limits')
     with server() as base:

@@ -714,7 +714,53 @@ textarea[aria-invalid=true] {
   width:16%;
 }
 .movement-table th:last-child {
-  width:25%;
+  width:20%;
+}
+.movement-table th:nth-child(4) {
+  width:23%;
+}
+.movement-actions button {
+  min-height:44px;
+  margin-right:12px;
+}
+.movement-actions button:last-child {
+  margin-right:0;
+}
+.movement-edit-info {
+  margin-top:18px;
+  padding:12px 14px;
+  background:#edf4e8;
+  border-radius:9px;
+  font-size:14px;
+  color:#356341;
+}
+#movement-delete-dialog {
+  max-width:490px;
+  width:calc(100% - 36px);
+  padding:28px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:#fff;
+  color:#172d29;
+}
+#movement-delete-dialog::backdrop {
+  background:#0b2827a6;
+}
+#movement-delete-dialog h2 {
+  font-size:26px;
+}
+#movement-delete-name {
+  font-weight:650;
+  margin:22px 0 12px;
+  overflow-wrap:anywhere;
+}
+#movement-delete-description {
+  margin:0 0 18px;
+  overflow-wrap:anywhere;
+}
+#movement-delete-help {
+  color:var(--muted);
+  font-size:14px;
 }
 .movement-table thead th {
   color:var(--muted);
@@ -796,7 +842,7 @@ textarea[aria-invalid=true] {
   .movement-table tbody tr+tr>* {
     border:0;
   }
-  .movement-table td:nth-child(3),.movement-table td:last-child {
+  .movement-table td:nth-child(3),.movement-table td:nth-child(4),.movement-table td:last-child {
     grid-column:1/-1;
   }
   .movement-table td::before {

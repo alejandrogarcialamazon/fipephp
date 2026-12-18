@@ -7,20 +7,20 @@ su despliegue dockerizado en una VM OCI.
 Repositorio: [alejandrogarcialamazon/fipephp](https://github.com/alejandrogarcialamazon/fipephp).
 Licencia: ver [LICENSE](LICENSE), conservada del repositorio original.
 
-Estado actual: **Fase 3, etapa 3.4 completada**. Backend PHP con salud HTTP,
+Estado actual: **Fase 3, etapa 3.5 completada**. Backend PHP con salud HTTP,
 auth, cuentas/categorías, monedas y movimientos/transferencias con idempotencia.
 Resumen/balance y presupuestos mensuales implementados. Web responsive en `/app/`
 con registro, acceso, sesión, perfil y dashboard de balance/categorías por período
-y moneda, gestión de cuentas/categorías y registro/listado de movimientos con filtros.
-Ver [la guía de movimientos web](docs/frontend-etapa-3.4.md) para ejecutar y probar
-esta entrega, [gestión](docs/frontend-etapa-3.3.md), [dashboard](docs/frontend-etapa-3.2.md)
+y moneda, gestión de cuentas/categorías y CRUD de movimientos con filtros/versiones.
+Ver [edición y baja web](docs/frontend-etapa-3.5.md) para ejecutar y probar esta
+entrega, [registro e historial](docs/frontend-etapa-3.4.md), [gestión](docs/frontend-etapa-3.3.md), [dashboard](docs/frontend-etapa-3.2.md)
 y [acceso](docs/frontend-etapa-3.1.md).
 
 | Componente | Estado |
 |---|---|
 | Modelo SQL y contrato REST | Implementados y validados |
 | Backend PHP | Funcionalidad REST completa: auth, catálogos, movimientos, resumen y presupuestos |
-| Frontend web HTML/CSS/JS | Etapa 3.4: acceso, dashboard, catálogos y registro/historial de movimientos |
+| Frontend web HTML/CSS/JS | Etapa 3.5: acceso, dashboard, catálogos y CRUD de movimientos |
 | Android Kotlin/MVVM | Pendiente, fase 4 |
 | Integración final, seguridad, OCI y mantenimiento | Pendiente, fase 5 |
 
@@ -61,6 +61,7 @@ interna. La topología, recursos, secretos y respaldos se resolverán en fase 5.
 - `docs/frontend-etapa-3.2.md`: dashboard de balance, período, monedas y categorías.
 - `docs/frontend-etapa-3.3.md`: altas, edición, archivo/restauración y concurrencia de catálogos web.
 - `docs/frontend-etapa-3.4.md`: ingresos, gastos, transferencias, reintentos seguros e historial filtrado.
+- `docs/frontend-etapa-3.5.md`: edición, baja, conflictos y consulta de estados inciertos de movimientos.
 - `backend/public/app/`, `backend/resources/web/`: módulos JS, CSS y plantilla HTML locales.
 
 ### Modelo
@@ -321,6 +322,21 @@ Las fechas se comparten mediante dates.js y se ampliaron las pruebas de dinero.
 El runner permite SQL+web focalizado con --web-only y selección WEB_TEST_SUITES;
 la entrega también pasa por la regresión completa. Ver evidencia y límites en la guía.
 
-Siguiente etapa propuesta, tras confirmación: **Fase 3, etapa 3.5**, edición y baja
-de movimientos. Android, OCI y mantenimiento conservan sus fases previstas.
-La ejecución Docker/Apache sigue pendiente de Engine.
+Esta base se extendió, con confirmación, en etapa 3.5.
+
+### Fase 3 — etapa 3.5 completada
+
+El historial incorpora Editar y Dar de baja. Editar consulta el detalle actual y
+permite corregir cuenta, destino/categoría, importe, fecha y descripción sin cambiar
+tipo ni moneda. La baja requiere confirmación y revierte efectos en cuentas/resumen.
+PATCH/DELETE envían X-Expected-Version; un conflicto exige releer o cancelar.
+
+Las escrituras inciertas se resuelven mediante GET, sin reintentar PATCH/DELETE.
+Se pueden sustituir referencias archivadas al editar o dar de baja su movimiento
+sin restaurarlas. Se conserva precisión exacta, filtro/página, limpieza de sesión y
+la idempotencia de creación. No hay migraciones ni cambios a `1.0.0-draft.8`.
+
+Esta etapa completa el alcance web previsto. Siguiente, tras confirmación:
+**Fase 4, etapa 4.1**, estructura Android Kotlin, DTO, red y almacenamiento seguro
+del token. OCI y mantenimiento conservan la fase 5. Docker/Apache sigue pendiente
+de prueba con Engine; la guía registra evidencia y límites.

@@ -1,5 +1,8 @@
 # fipephp — Fase 3, etapa 3.4: registro e historial de movimientos
 
+Registro histórico de etapa 3.4. La entrega vigente está documentada en
+[frontend-etapa-3.5.md](frontend-etapa-3.5.md).
+
 La sección Movimientos permite registrar ingresos, gastos y transferencias entre
 cuentas propias, y consultar el historial con filtros y páginas. Esta etapa no
 añade edición ni baja de movimientos a la web; esos endpoints ya existen en el

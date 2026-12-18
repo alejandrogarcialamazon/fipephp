@@ -1,7 +1,7 @@
 # fipephp — Fase 3, etapa 3.3: cuentas y categorías web
 
-Registro histórico de etapa 3.3. La entrega vigente añade movimientos:
-[frontend-etapa-3.4.md](frontend-etapa-3.4.md).
+Registro histórico de etapa 3.3. La entrega vigente completa edición/baja de movimientos:
+[frontend-etapa-3.5.md](frontend-etapa-3.5.md).
 
 Esta etapa permite gestionar cuentas y categorías desde `/app/`, manteniendo
 Resumen y Mi cuenta. Los formularios de movimientos quedan para etapa 3.4.

@@ -15,11 +15,15 @@ parser.add_argument('--share-dir', type=Path, help='Archivos de PostgreSQL, solo
 parser.add_argument('--php-bin', type=Path, help='Ejecutar además pruebas PHP/HTTP del backend con este binario.')
 parser.add_argument('--web-tests', action='store_true', help='Añadir pruebas de navegador; requiere --php-bin, npm ci y Chrome.')
 parser.add_argument('--web-only', action='store_true', help='Ejecutar SQL y web sin repetir PHP/HTTP; requiere --php-bin.')
+parser.add_argument('--android-tests', action='store_true', help='Añadir integración Android JVM; requiere --php-bin, JDK17 y Gradle Wrapper.')
+parser.add_argument('--android-only', action='store_true', help='Ejecutar SQL e integración Android sin repetir PHP/HTTP.')
 args = parser.parse_args()
 if args.web_only:
     args.web_tests = True
-if args.web_tests and not args.php_bin:
-    parser.error('--web-tests requiere --php-bin')
+if args.android_only:
+    args.android_tests = True
+if (args.web_tests or args.android_tests) and not args.php_bin:
+    parser.error('Las pruebas web/Android requieren --php-bin')
 
 def binary(name):
     path = str(args.bin_dir / name) if args.bin_dir else shutil.which(name)
@@ -88,7 +92,7 @@ with tempfile.TemporaryDirectory(prefix='finanzas-check-', dir='/tmp') as tempor
                                'DB_PORT': '5432', 'DB_NAME': 'postgres', 'DB_USER': 'finanzas_test',
                                'DB_PASSWORD': 'local-test-only', 'DB_SSLMODE': 'disable',
                                'AUTH_TEST_MODE': '1'}
-                if not args.web_only:
+                if not args.web_only and not args.android_only:
                     subprocess.run([str(args.php_bin), str(ROOT / 'backend/tests/run.php')], env=backend_env, check=True)
                     for suite in ['http_smoke.py', 'catalog_http.py', 'transactions_http.py', 'summary_http.py', 'budgets_http.py']:
                         command = [sys.executable, str(ROOT / 'backend/tests' / suite), '--php-bin', str(args.php_bin)]
@@ -97,6 +101,9 @@ with tempfile.TemporaryDirectory(prefix='finanzas-check-', dir='/tmp') as tempor
                         subprocess.run(command, env=backend_env, check=True)
                 if args.web_tests:
                     subprocess.run([sys.executable, str(ROOT / 'backend/tests/web_browser.py'),
+                                    '--php-bin', str(args.php_bin)], env=backend_env, check=True)
+                if args.android_tests:
+                    subprocess.run([sys.executable, str(ROOT / 'backend/tests/android_integration.py'),
                                     '--php-bin', str(args.php_bin)], env=backend_env, check=True)
         except Exception:
             log_file.flush()

@@ -7,3 +7,11 @@
 *.log
 **/node_modules/
 .artifacts/
+**/.gradle/
+**/.kotlin/
+**/build/
+android/.local/
+**/local.properties
+*.keystore
+*.jks
+*.hprof

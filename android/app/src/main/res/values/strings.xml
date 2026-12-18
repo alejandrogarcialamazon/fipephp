@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">fipephp</string>
+    <string name="welcome_title">Tu dinero,\nen orden.</string>
+    <string name="welcome_description">Un lugar para entender lo que entra, lo que sale y lo que querés construir.</string>
+    <string name="connection_title">Conectá con tus finanzas</string>
+    <string name="connection_idle">Comprobá que el servicio esté disponible para comenzar.</string>
+    <string name="connection_checking">Comprobando la conexión…</string>
+    <string name="connection_available">fipephp está disponible.</string>
+    <string name="connection_unavailable">No pudimos conectar. Revisá tu conexión e intentá de nuevo.</string>
+    <string name="check_connection">Comprobar conexión</string>
+    <string name="footer">Un hábito pequeño. Más claridad cada día.</string>
+</resources>

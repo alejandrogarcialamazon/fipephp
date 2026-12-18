@@ -1,0 +1,6 @@
+<resources>
+    <color name="forest">#123E35</color><color name="surface">#F4F7F5</color><color name="muted">#5B6E68</color>
+    <style name="Theme.Fipephp" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item><item name="android:colorAccent">@color/forest</item><item name="android:windowLightStatusBar">true</item><item name="android:windowBackground">@color/surface</item>
+    </style>
+</resources>

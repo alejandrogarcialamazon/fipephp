@@ -1,17 +1,18 @@
 # fipephp
 
 Sistema de finanzas personales con API REST PHP/PDO y frontend web vanilla en desarrollo.
-El cliente Android Kotlin previsto compartirá el contrato `/api/v1`. El backend se prepara para
+El cliente Android Kotlin comparte el contrato `/api/v1`. El backend se prepara para
 su despliegue dockerizado en una VM OCI.
 
 Repositorio: [alejandrogarcialamazon/fipephp](https://github.com/alejandrogarcialamazon/fipephp).
 Licencia: ver [LICENSE](LICENSE), conservada del repositorio original.
 
-Estado actual: **Fase 3, etapa 3.5 completada**. Backend PHP con salud HTTP,
+Estado actual: **Fase 4, etapa 4.1 completada**. Backend PHP con salud HTTP,
 auth, cuentas/categorías, monedas y movimientos/transferencias con idempotencia.
 Resumen/balance y presupuestos mensuales implementados. Web responsive en `/app/`
 con registro, acceso, sesión, perfil y dashboard de balance/categorías por período
 y moneda, gestión de cuentas/categorías y CRUD de movimientos con filtros/versiones.
+Android incorpora una base compilable, red, DTO y sesión cifrada; ver [guía Android](docs/android-etapa-4.1.md).
 Ver [edición y baja web](docs/frontend-etapa-3.5.md) para ejecutar y probar esta
 entrega, [registro e historial](docs/frontend-etapa-3.4.md), [gestión](docs/frontend-etapa-3.3.md), [dashboard](docs/frontend-etapa-3.2.md)
 y [acceso](docs/frontend-etapa-3.1.md).
@@ -21,7 +22,7 @@ y [acceso](docs/frontend-etapa-3.1.md).
 | Modelo SQL y contrato REST | Implementados y validados |
 | Backend PHP | Funcionalidad REST completa: auth, catálogos, movimientos, resumen y presupuestos |
 | Frontend web HTML/CSS/JS | Etapa 3.5: acceso, dashboard, catálogos y CRUD de movimientos |
-| Android Kotlin/MVVM | Pendiente, fase 4 |
+| Android Kotlin/MVVM | Etapa 4.1: base, DTO, red y sesión cifrada; pantallas de acceso/finanzas pendientes |
 | Integración final, seguridad, OCI y mantenimiento | Pendiente, fase 5 |
 
 El identificador técnico de Compose y los nombres de base de desarrollo se conservan
@@ -62,6 +63,8 @@ interna. La topología, recursos, secretos y respaldos se resolverán en fase 5.
 - `docs/frontend-etapa-3.3.md`: altas, edición, archivo/restauración y concurrencia de catálogos web.
 - `docs/frontend-etapa-3.4.md`: ingresos, gastos, transferencias, reintentos seguros e historial filtrado.
 - `docs/frontend-etapa-3.5.md`: edición, baja, conflictos y consulta de estados inciertos de movimientos.
+- `android/`: cliente nativo Kotlin con módulos core/app y Gradle Wrapper.
+- `docs/android-etapa-4.1.md`: preparación, endpoint, sesión cifrada y pruebas Android.
 - `backend/public/app/`, `backend/resources/web/`: módulos JS, CSS y plantilla HTML locales.
 
 ### Modelo
@@ -336,7 +339,23 @@ Se pueden sustituir referencias archivadas al editar o dar de baja su movimiento
 sin restaurarlas. Se conserva precisión exacta, filtro/página, limpieza de sesión y
 la idempotencia de creación. No hay migraciones ni cambios a `1.0.0-draft.8`.
 
-Esta etapa completa el alcance web previsto. Siguiente, tras confirmación:
+Esta etapa completa el alcance web previsto. Con confirmación, se continuó a
 **Fase 4, etapa 4.1**, estructura Android Kotlin, DTO, red y almacenamiento seguro
 del token. OCI y mantenimiento conservan la fase 5. Docker/Apache sigue pendiente
 de prueba con Engine; la guía registra evidencia y límites.
+
+
+### Fase 4 — etapa 4.1 completada
+
+Proyecto Android nativo con núcleo Kotlin/JVM, DTO de las 28 operaciones REST,
+Retrofit/OkHttp, repositorio de sesión y persistencia AES-GCM con Android Keystore.
+Los importes siguen siendo strings y los cálculos usan BigDecimal exacto.
+La pantalla inicial consulta disponibilidad real de la API mediante MVVM/StateFlow.
+
+HTTPS obligatorio en release, HTTP debug restringido a loopback/emulador, tokens
+vinculados al endpoint y protección ante respuestas tardías de login/logout/401.
+No hay migraciones ni cambios al contrato `1.0.0-draft.8`. Ver la guía Android para
+compilar, ejecutar las pruebas y consultar los límites de la evidencia.
+
+Siguiente, tras confirmación: **Fase 4, etapa 4.2**, pantallas de registro/login y
+restauración/cierre de sesión. OCI, Docker/Apache y mantenimiento siguen pendientes.

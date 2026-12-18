@@ -1,12 +1,47 @@
 <resources>
     <string name="app_name">fipephp</string>
     <string name="welcome_title">Tu dinero,\nen orden.</string>
-    <string name="welcome_description">Un lugar para entender lo que entra, lo que sale y lo que querés construir.</string>
-    <string name="connection_title">Conectá con tus finanzas</string>
     <string name="connection_idle">Comprobá que el servicio esté disponible para comenzar.</string>
     <string name="connection_checking">Comprobando la conexión…</string>
     <string name="connection_available">fipephp está disponible.</string>
     <string name="connection_unavailable">No pudimos conectar. Revisá tu conexión e intentá de nuevo.</string>
     <string name="check_connection">Comprobar conexión</string>
-    <string name="footer">Un hábito pequeño. Más claridad cada día.</string>
+    <string name="checking_session">Verificando tu sesión…</string>
+    <string name="restore_unavailable">No pudimos verificar tu sesión. Podés reintentar o cerrarla en este dispositivo.</string>
+    <string name="retry_session">Volver a verificar</string>
+    <string name="discard_session">Cerrar sesión en este dispositivo</string>
+    <string name="login_title">Ingresá a tu cuenta</string>
+    <string name="register_title">Creá tu cuenta</string>
+    <string name="name_label">Nombre</string>
+    <string name="email_label">Correo electrónico</string>
+    <string name="password_label">Contraseña</string>
+    <string name="confirmation_label">Repetir contraseña</string>
+    <string name="password_hint">Entre 12 y 128 caracteres. Los espacios también cuentan.</string>
+    <string name="login_action">Ingresar</string>
+    <string name="register_action">Crear cuenta</string>
+    <string name="auth_busy">Procesando…</string>
+    <string name="show_register">No tengo cuenta: registrarme</string>
+    <string name="show_login">Ya tengo cuenta: ingresar</string>
+    <string name="profile_title">Tu cuenta</string>
+    <string name="profile_heading">Todo listo,
+seguimos juntos.</string>
+    <string name="profile_timezone">Zona horaria: %1$s</string>
+    <string name="profile_expiry">Sesión hasta %1$s</string>
+    <string name="logout_action">Cerrar sesión</string>
+    <string name="auth_registered">Cuenta creada. Ingresá con tu correo y contraseña.</string>
+    <string name="auth_invalid_credentials">El correo o la contraseña no son correctos.</string>
+    <string name="auth_email_taken">Ese correo ya está registrado. Podés volver a ingresar.</string>
+    <string name="auth_validation">Revisá los campos indicados.</string>
+    <string name="auth_rate_limited">Se alcanzó el límite de intentos. Esperá antes de volver a intentar.</string>
+    <string name="auth_network">No pudimos conectar con el servicio. Revisá tu conexión y volvé a intentar.</string>
+    <string name="auth_protocol">El servicio devolvió una respuesta inesperada. Volvé a verificar más tarde.</string>
+    <string name="auth_storage">No pudimos acceder al almacenamiento seguro. Volvé a verificar o intentá cerrar la sesión local.</string>
+    <string name="auth_session_ended">La sesión terminó. Ingresá para continuar.</string>
+    <string name="auth_logged_out">Sesión cerrada.</string>
+    <string name="auth_local_logout">Sesión cerrada en este dispositivo. La revocación remota no pudo confirmarse; el token remoto puede seguir válido hasta vencer.</string>
+    <string name="auth_registration_uncertain">No pudimos confirmar el registro. Probá ingresar con esos datos antes de volver a registrarte.</string>
+    <plurals name="auth_retry_after">
+        <item quantity="one">Esperá al menos %1$d segundo antes de volver a intentar.</item>
+        <item quantity="other">Esperá al menos %1$d segundos antes de volver a intentar.</item>
+    </plurals>
 </resources>

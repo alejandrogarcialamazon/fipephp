@@ -6,8 +6,17 @@ import ar.com.fipephp.core.network.*
 import ar.com.fipephp.core.session.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import java.time.Instant
 
 class RemoteSessionRepository(private val api: FipeApi, private val sessions: SessionCoordinator, private val transport: ApiTransport) : SessionRepository {
+    override val sessionStatus = sessions.changes.map { revision ->
+        try {
+            sessions.active()?.let { SessionStatus.Active(Instant.parse(it.expiresAt), revision) } ?: SessionStatus.SignedOut
+        } catch (_: SessionStorageException) { SessionStatus.Unavailable }
+    }.distinctUntilChanged().flowOn(Dispatchers.IO)
     override suspend fun register(request: Registration) = transport.execute { api.register(RegisterRequest(request.name, request.email, request.password)) }.toDomain { it.toUser() }
     override suspend fun login(request: Credentials): AppResult<User> = withContext(Dispatchers.IO) {
         val ticket = sessions.beginLogin()
@@ -29,7 +38,13 @@ class RemoteSessionRepository(private val api: FipeApi, private val sessions: Se
         try {
             val session = sessions.active()
             if (session == null) AppResult.Failure(FailureReason.UNAUTHENTICATED)
-            else transport.execute { api.me(BoundSession(session)) }.toDomain { it.toUser() }
+            else {
+                val result = transport.execute { api.me(BoundSession(session)) }
+                // Un /me antiguo no puede presentar otro usuario tras login/logout/vencimiento.
+                if (result is ApiResult.Success && sessions.active()?.token != session.token)
+                    AppResult.Failure(FailureReason.UNAUTHENTICATED)
+                else result.toDomain { it.toUser() }
+            }
         } catch (_: SessionStorageException) { AppResult.Failure(FailureReason.STORAGE) }
     }
     override suspend fun logout(): AppResult<LogoutStatus> = withContext(Dispatchers.IO) {

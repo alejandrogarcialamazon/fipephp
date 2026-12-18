@@ -7,12 +7,13 @@ su despliegue dockerizado en una VM OCI.
 Repositorio: [alejandrogarcialamazon/fipephp](https://github.com/alejandrogarcialamazon/fipephp).
 Licencia: ver [LICENSE](LICENSE), conservada del repositorio original.
 
-Estado actual: **Fase 4, etapa 4.1 completada**. Backend PHP con salud HTTP,
+Estado actual: **Fase 4, etapa 4.2 completada**. Backend PHP con salud HTTP,
 auth, cuentas/categorías, monedas y movimientos/transferencias con idempotencia.
 Resumen/balance y presupuestos mensuales implementados. Web responsive en `/app/`
 con registro, acceso, sesión, perfil y dashboard de balance/categorías por período
 y moneda, gestión de cuentas/categorías y CRUD de movimientos con filtros/versiones.
-Android incorpora una base compilable, red, DTO y sesión cifrada; ver [guía Android](docs/android-etapa-4.1.md).
+Android incorpora registro/login, perfil, restauración y cierre de sesión cifrada;
+ver [guía Android actual](docs/android-etapa-4.2.md) y [preparación](docs/android-etapa-4.1.md).
 Ver [edición y baja web](docs/frontend-etapa-3.5.md) para ejecutar y probar esta
 entrega, [registro e historial](docs/frontend-etapa-3.4.md), [gestión](docs/frontend-etapa-3.3.md), [dashboard](docs/frontend-etapa-3.2.md)
 y [acceso](docs/frontend-etapa-3.1.md).
@@ -22,7 +23,7 @@ y [acceso](docs/frontend-etapa-3.1.md).
 | Modelo SQL y contrato REST | Implementados y validados |
 | Backend PHP | Funcionalidad REST completa: auth, catálogos, movimientos, resumen y presupuestos |
 | Frontend web HTML/CSS/JS | Etapa 3.5: acceso, dashboard, catálogos y CRUD de movimientos |
-| Android Kotlin/MVVM | Etapa 4.1: base, DTO, red y sesión cifrada; pantallas de acceso/finanzas pendientes |
+| Android Kotlin/MVVM | Etapa 4.2: registro, login, perfil y sesión; dashboard/movimientos pendientes |
 | Integración final, seguridad, OCI y mantenimiento | Pendiente, fase 5 |
 
 El identificador técnico de Compose y los nombres de base de desarrollo se conservan
@@ -65,6 +66,7 @@ interna. La topología, recursos, secretos y respaldos se resolverán en fase 5.
 - `docs/frontend-etapa-3.5.md`: edición, baja, conflictos y consulta de estados inciertos de movimientos.
 - `android/`: cliente nativo Kotlin con módulos core/app y Gradle Wrapper.
 - `docs/android-etapa-4.1.md`: preparación, endpoint, sesión cifrada y pruebas Android.
+- `docs/android-etapa-4.2.md`: registro/login, perfil, restauración, logout y pruebas de sesión.
 - `backend/public/app/`, `backend/resources/web/`: módulos JS, CSS y plantilla HTML locales.
 
 ### Modelo
@@ -357,5 +359,22 @@ vinculados al endpoint y protección ante respuestas tardías de login/logout/40
 No hay migraciones ni cambios al contrato `1.0.0-draft.8`. Ver la guía Android para
 compilar, ejecutar las pruebas y consultar los límites de la evidencia.
 
-Siguiente, tras confirmación: **Fase 4, etapa 4.2**, pantallas de registro/login y
+Con confirmación, se continuó a **Fase 4, etapa 4.2**, pantallas de registro/login y
 restauración/cierre de sesión. OCI, Docker/Apache y mantenimiento siguen pendientes.
+
+
+### Fase 4 — etapa 4.2 completada
+
+Pantallas Android nativas de registro y acceso, validación local y del servidor,
+perfil real y restauración mediante /me. Registrar vuelve al login sin crear sesión.
+Al volver al primer plano se confirma la sesión antes de mostrar el perfil; el
+vencimiento y los 401 retiran la identidad anterior. Logout limpia la vista y la
+sesión local, e informa si no se pudo confirmar la revocación remota.
+
+Controlador de presentación comprobable en JVM, ViewModel/StateFlow, contraseñas
+sin persistencia de estado de vistas y protección ante respuestas tardías.
+No hay migraciones ni cambios al contrato `1.0.0-draft.8`. La guía de 4.2 incluye
+compilación, prueba manual, integración real y límites de verificación en Android.
+
+Siguiente, tras confirmación: **Fase 4, etapa 4.3**, dashboard y consulta de
+movimientos. OCI, Docker/Apache y mantenimiento siguen pendientes.

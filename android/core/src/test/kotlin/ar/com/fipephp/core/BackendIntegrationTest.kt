@@ -8,6 +8,12 @@ import ar.com.fipephp.core.session.SessionCoordinator
 import java.util.UUID
 import kotlin.test.*
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
+import ar.com.fipephp.core.presentation.*
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 
@@ -84,4 +90,53 @@ class BackendIntegrationTest {
             val denied = transport.execute { api.me() }; assertIs<ApiResult.HttpFailure>(denied); assertEquals(401, denied.status)
         }
     }
+    @Test fun androidAuthenticationStateAgainstPhp() = runBlocking {
+        val base = System.getenv("FIPEPHP_TEST_BASE_URL")
+        assumeTrue("Requiere el runner desechable --android-tests", base != null)
+        require(System.getenv("AUTH_TEST_MODE") == "1" && base!!.matches(Regex("http://127\\.0\\.0\\.1:[0-9]+/api/v1/")))
+        val prefix = System.getenv("FIPEPHP_TEST_PREFIX")
+        require(prefix != null && prefix.matches(Regex("auth_[a-f0-9]{32}_")))
+        val endpoint = ApiEndpoint(base, true)
+        val store = MemoryStore(); val sessions = SessionCoordinator(store, endpoint.scope)
+        ApiClient(endpoint, sessions).use { client ->
+            val repository = RemoteSessionRepository(client.service, sessions, ApiTransport())
+            val scope = CoroutineScope(coroutineContext + SupervisorJob())
+            try {
+                val controller = AuthController(repository, scope)
+                suspend fun awaitForm(message: AuthMessage? = null): AuthState.Form = withTimeout(20000) {
+                    controller.state.first { it is AuthState.Form && !it.busy && (message == null || it.feedback.message == message) } as AuthState.Form
+                }
+                suspend fun awaitProfile(): AuthState.Profile = withTimeout(20000) {
+                    controller.state.first { it is AuthState.Profile && it.expiresAt != null } as AuthState.Profile
+                }
+                val email = prefix + "android_session@example.invalid"
+                val password = "  contraseña Android 🌿  "
+                awaitForm(); controller.show(AuthMode.REGISTER)
+                controller.submit("Álex Sesión", email, password, password)
+                assertEquals(email, awaitForm(AuthMessage.REGISTERED).email)
+                assertNull(store.read(), "Registrar no debe crear sesión")
+                controller.submit("", email, password.trim(), "")
+                awaitForm(AuthMessage.INVALID_CREDENTIALS); assertNull(store.read())
+                controller.submit("", email, password, "")
+                val profile = awaitProfile(); assertEquals(email, profile.user.email)
+                assertFalse(controller.state.value.toString().contains(password))
+                // Un coordinador/cliente nuevo recupera el token persistido y consulta /me.
+                val recoveredSessions = SessionCoordinator(store, endpoint.scope)
+                ApiClient(endpoint, recoveredSessions).use { recovered ->
+                    assertEquals(profile.user.id, domainValue(RemoteSessionRepository(recovered.service, recoveredSessions, ApiTransport()).currentUser()).id)
+                }
+                value(ApiTransport().execute { client.service.logout() }) // Revocación en otra superficie.
+                val revoked = repository.currentUser(); assertIs<AppResult.Failure>(revoked)
+                awaitForm(AuthMessage.SESSION_ENDED); assertNull(store.read())
+                controller.submit("", email, password, ""); awaitProfile()
+                controller.logout()
+                assertIs<AuthState.Form>(controller.state.value) // El perfil desaparece inmediatamente.
+                awaitForm(AuthMessage.LOGGED_OUT); assertNull(store.read())
+                controller.show(AuthMode.REGISTER)
+                controller.submit("Otra cuenta", email, password, password)
+                awaitForm(AuthMessage.EMAIL_TAKEN); assertNull(store.read())
+            } finally { scope.cancel() }
+        }
+    }
+
 }

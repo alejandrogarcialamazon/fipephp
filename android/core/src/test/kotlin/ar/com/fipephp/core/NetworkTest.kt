@@ -126,4 +126,29 @@ class NetworkTest {
             }
         }
     }
+    @Test fun lateMeSuccessCannotPresentOldUserUnderNewToken() = runBlocking {
+        MockWebServer().use { server ->
+            val seen = CountDownLatch(1); val release = CountDownLatch(1)
+            val user = ApiJson.decodeFromString<Envelope<SessionDto>>(loginJson()).data!!.user
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    seen.countDown(); release.await(5, TimeUnit.SECONDS)
+                    return MockResponse().setBody(envelope(ApiJson.encodeToString(UserDto.serializer(), user)))
+                }
+            }
+            val endpoint = ApiEndpoint(server.url("/api/v1/").toString(), true)
+            val store = MemoryStore().apply { write(session(endpoint = endpoint.scope)) }
+            val coordinator = SessionCoordinator(store, endpoint.scope, clock)
+            ApiClient(endpoint, coordinator).use { client ->
+                val repository = RemoteSessionRepository(client.service, coordinator, ApiTransport())
+                val oldRead = async(Dispatchers.IO) { repository.currentUser() }
+                assertTrue(seen.await(5, TimeUnit.SECONDS))
+                coordinator.completeLogin(coordinator.beginLogin(), session("b".repeat(43), endpoint.scope))
+                release.countDown()
+                assertEquals(FailureReason.UNAUTHENTICATED, assertIs<AppResult.Failure>(oldRead.await()).reason)
+                assertEquals("b".repeat(43), coordinator.active()?.token)
+            }
+        }
+    }
+
 }

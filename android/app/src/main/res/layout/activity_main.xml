@@ -69,6 +69,17 @@
                 android:text="@string/show_register" android:minHeight="52dp" android:textAllCaps="false" />
         </LinearLayout>
 
+        <LinearLayout android:id="@+id/financeNav" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:visibility="gone" android:layout_marginTop="20dp">
+            <Button android:id="@+id/showSummary" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/finance_summary_title" android:minHeight="48dp" android:textAllCaps="false" />
+            <Button android:id="@+id/showEntries" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/finance_entries_title" android:minHeight="48dp" android:textAllCaps="false" />
+            <Button android:id="@+id/showProfile" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/profile_title" android:minHeight="48dp" android:textAllCaps="false" />
+        </LinearLayout>
+        <include android:id="@+id/finance" layout="@layout/view_finance" />
+
         <LinearLayout android:id="@+id/profilePanel" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp"
             android:background="@drawable/card_background" android:layout_marginTop="24dp" android:visibility="gone">

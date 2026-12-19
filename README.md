@@ -7,13 +7,14 @@ su despliegue dockerizado en una VM OCI.
 Repositorio: [alejandrogarcialamazon/fipephp](https://github.com/alejandrogarcialamazon/fipephp).
 Licencia: ver [LICENSE](LICENSE), conservada del repositorio original.
 
-Estado actual: **Fase 4, etapa 4.2 completada**. Backend PHP con salud HTTP,
+Estado actual: **Fase 4, etapa 4.3 completada**. Backend PHP con salud HTTP,
 auth, cuentas/categorías, monedas y movimientos/transferencias con idempotencia.
 Resumen/balance y presupuestos mensuales implementados. Web responsive en `/app/`
 con registro, acceso, sesión, perfil y dashboard de balance/categorías por período
 y moneda, gestión de cuentas/categorías y CRUD de movimientos con filtros/versiones.
-Android incorpora registro/login, perfil, restauración y cierre de sesión cifrada;
-ver [guía Android actual](docs/android-etapa-4.2.md) y [preparación](docs/android-etapa-4.1.md).
+Android incorpora acceso/sesión, dashboard y consulta de movimientos con filtros/paginación;
+ver [guía Android actual](docs/android-etapa-4.3.md), [acceso](docs/android-etapa-4.2.md)
+y [preparación](docs/android-etapa-4.1.md).
 Ver [edición y baja web](docs/frontend-etapa-3.5.md) para ejecutar y probar esta
 entrega, [registro e historial](docs/frontend-etapa-3.4.md), [gestión](docs/frontend-etapa-3.3.md), [dashboard](docs/frontend-etapa-3.2.md)
 y [acceso](docs/frontend-etapa-3.1.md).
@@ -23,7 +24,7 @@ y [acceso](docs/frontend-etapa-3.1.md).
 | Modelo SQL y contrato REST | Implementados y validados |
 | Backend PHP | Funcionalidad REST completa: auth, catálogos, movimientos, resumen y presupuestos |
 | Frontend web HTML/CSS/JS | Etapa 3.5: acceso, dashboard, catálogos y CRUD de movimientos |
-| Android Kotlin/MVVM | Etapa 4.2: registro, login, perfil y sesión; dashboard/movimientos pendientes |
+| Android Kotlin/MVVM | Etapa 4.3: sesión, dashboard e historial filtrado; formulario financiero pendiente |
 | Integración final, seguridad, OCI y mantenimiento | Pendiente, fase 5 |
 
 El identificador técnico de Compose y los nombres de base de desarrollo se conservan
@@ -67,6 +68,7 @@ interna. La topología, recursos, secretos y respaldos se resolverán en fase 5.
 - `android/`: cliente nativo Kotlin con módulos core/app y Gradle Wrapper.
 - `docs/android-etapa-4.1.md`: preparación, endpoint, sesión cifrada y pruebas Android.
 - `docs/android-etapa-4.2.md`: registro/login, perfil, restauración, logout y pruebas de sesión.
+- `docs/android-etapa-4.3.md`: balance por moneda, categorías e historial Android con filtros/paginación.
 - `backend/public/app/`, `backend/resources/web/`: módulos JS, CSS y plantilla HTML locales.
 
 ### Modelo
@@ -376,5 +378,21 @@ sin persistencia de estado de vistas y protección ante respuestas tardías.
 No hay migraciones ni cambios al contrato `1.0.0-draft.8`. La guía de 4.2 incluye
 compilación, prueba manual, integración real y límites de verificación en Android.
 
-Siguiente, tras confirmación: **Fase 4, etapa 4.3**, dashboard y consulta de
+Con confirmación, se continuó a **Fase 4, etapa 4.3**, dashboard y consulta de
 movimientos. OCI, Docker/Apache y mantenimiento siguen pendientes.
+
+
+### Fase 4 — etapa 4.3 completada
+
+Dashboard Android con apertura, ingresos, gastos, neto, cierre y categorías por
+moneda/período. Historial con filtros inclusivos, tipo, cuenta, categoría y páginas
+reales de 20 movimientos, incluyendo referencias archivadas. Las transferencias
+conservan origen/destino y quedan fuera de ingresos/gastos del resumen.
+
+Modelos de dominio y repositorio financiero, MVVM/StateFlow y formato monetario
+exacto. Los resultados se retiran al revalidar o invalidar sesión; las respuestas
+tardías no sustituyen filtros ni identidades. No hay persistencia financiera offline
+ni cambios al contrato `1.0.0-draft.8`. Ver guía de esta etapa para pruebas y límites.
+
+Siguiente, tras confirmación: **Fase 4, etapa 4.4**, formulario rápido de gasto e
+ingreso. OCI, Docker/Apache y mantenimiento siguen pendientes.

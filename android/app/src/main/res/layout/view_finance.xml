@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:visibility="gone" android:importantForAutofill="noExcludeDescendants">
+    <TextView android:id="@+id/financeRange" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textSize="16sp" android:textColor="@color/forest" android:layout_marginTop="16dp" />
+    <Button android:id="@+id/financeFiltersToggle" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/finance_filters_toggle" android:textAllCaps="false" android:minHeight="48dp" />
+    <LinearLayout android:id="@+id/filterPanel" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:visibility="gone">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/finance_period" android:textSize="20sp" android:textStyle="bold"
+        android:textColor="@color/forest" android:layout_marginTop="24dp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/finance_from" android:labelFor="@id/financeFrom" android:textSize="16sp" />
+    <EditText android:id="@+id/financeFrom" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:inputType="date" android:singleLine="true"
+        android:saveEnabled="false" android:freezesText="false" android:minHeight="48dp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/finance_to" android:labelFor="@id/financeTo" android:textSize="16sp" />
+    <EditText android:id="@+id/financeTo" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:inputType="date" android:singleLine="true"
+        android:saveEnabled="false" android:freezesText="false" android:minHeight="48dp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/finance_currency" android:labelFor="@id/financeCurrency" android:textSize="16sp" />
+    <Spinner android:id="@+id/financeCurrency" android:layout_width="match_parent" android:layout_height="48dp" android:saveEnabled="false" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/finance_history_filters" android:textSize="18sp" android:textColor="@color/forest" android:layout_marginTop="16dp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/finance_kind" android:labelFor="@id/financeKind" android:textSize="16sp" />
+    <Spinner android:id="@+id/financeKind" android:layout_width="match_parent" android:layout_height="48dp" android:saveEnabled="false" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/finance_account" android:labelFor="@id/financeAccount" android:textSize="16sp" />
+    <Spinner android:id="@+id/financeAccount" android:layout_width="match_parent" android:layout_height="48dp" android:saveEnabled="false" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/finance_category" android:labelFor="@id/financeCategory" android:textSize="16sp" />
+    <Spinner android:id="@+id/financeCategory" android:layout_width="match_parent" android:layout_height="48dp" android:saveEnabled="false" />
+    <Button android:id="@+id/financeApply" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/finance_apply" android:textAllCaps="false" android:minHeight="48dp" />
+    </LinearLayout>
+    <Button android:id="@+id/financeRefresh" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/finance_refresh" android:textAllCaps="false" android:minHeight="48dp" />
+    <ProgressBar android:id="@+id/financeLoading" android:layout_width="48dp" android:layout_height="48dp"
+        android:layout_gravity="center_horizontal" android:visibility="gone" />
+    <TextView android:id="@+id/financeError" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textSize="16sp" android:textColor="@color/forest" android:visibility="gone" android:accessibilityLiveRegion="polite" />
+    <LinearLayout android:id="@+id/summaryPanel" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp" android:background="@drawable/card_background" android:layout_marginTop="16dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/finance_summary_scope" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/forest" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/finance_summary_note" android:textSize="14sp" android:textColor="@color/muted" android:layout_marginTop="8dp" />
+        <LinearLayout android:id="@+id/balanceRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/finance_by_category"
+            android:textSize="20sp" android:textStyle="bold" android:textColor="@color/forest" android:layout_marginTop="24dp" />
+        <LinearLayout android:id="@+id/categoryRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/entriesPanel" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:layout_marginTop="16dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/finance_entries_title"
+            android:textSize="24sp" android:textStyle="bold" android:textColor="@color/forest" />
+        <TextView android:id="@+id/entriesPage" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="16sp" android:accessibilityLiveRegion="polite" />
+        <LinearLayout android:id="@+id/entryRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        <Button android:id="@+id/entriesPrevious" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/finance_previous" android:textAllCaps="false" android:minHeight="48dp" />
+        <Button android:id="@+id/entriesNext" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/finance_next" android:textAllCaps="false" android:minHeight="48dp" />
+    </LinearLayout>
+</LinearLayout>

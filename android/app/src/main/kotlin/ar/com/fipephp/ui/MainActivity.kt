@@ -27,6 +27,8 @@ class MainActivity : ComponentActivity() {
     private val container get() = (application as FipeApplication).container
     private val auth: AuthViewModel by viewModels { AuthViewModel.Factory(container.sessionRepository) }
     private val connection: ConnectionViewModel by viewModels { ConnectionViewModel.Factory(container.connectionChecker) }
+    private val finance: FinanceViewModel by viewModels { FinanceViewModel.Factory(container.financeRepository, auth.state) }
+    private lateinit var financialPanel: FinancePanel
     private lateinit var binding: ActivityMainBinding
     private var previousState: AuthState? = null
 
@@ -36,6 +38,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        financialPanel = FinancePanel(binding.finance, finance)
+        binding.showSummary.setOnClickListener { finance.tab(FinanceTab.SUMMARY) }
+        binding.showEntries.setOnClickListener { finance.tab(FinanceTab.ENTRIES) }
+        binding.showProfile.setOnClickListener { finance.tab(FinanceTab.PROFILE) }
         ViewCompat.setAccessibilityHeading(binding.welcomeHeading, true)
         ViewCompat.setAccessibilityHeading(binding.formTitle, true)
         val padding = binding.content.paddingLeft
@@ -65,6 +71,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { auth.state.collect(::render) }
+                launch { finance.state.collect(::renderFinance) }
                 launch {
                     connection.state.collect { state ->
                         binding.checkConnection.isEnabled = state != ConnectionState.CHECKING
@@ -87,6 +94,8 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         clearSecrets()
         clearProfile()
+        financialPanel.clear()
+        binding.financeNav.visible(false)
         super.onStop()
     }
     private fun submit() {
@@ -147,7 +156,18 @@ class MainActivity : ComponentActivity() {
             }.orEmpty()
             binding.profileExpiry.visible(state.expiresAt != null)
         }
+        renderFinance(finance.state.value)
         previousState = state
+    }
+    private fun renderFinance(state: FinanceState) {
+        val profile = auth.state.value as? AuthState.Profile
+        binding.financeNav.visible(profile != null)
+        binding.profilePanel.visible(profile != null && state.tab == FinanceTab.PROFILE)
+        if (profile == null || state.ownerId != profile.user.id) financialPanel.clear()
+        else financialPanel.render(state)
+        binding.showSummary.isSelected = state.tab == FinanceTab.SUMMARY
+        binding.showEntries.isSelected = state.tab == FinanceTab.ENTRIES
+        binding.showProfile.isSelected = state.tab == FinanceTab.PROFILE
     }
     private fun clearSecrets() { binding.password.text.clear(); binding.confirmation.text.clear() }
     private fun clearProfile() {

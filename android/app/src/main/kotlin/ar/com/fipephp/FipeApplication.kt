@@ -2,6 +2,7 @@ package ar.com.fipephp
 
 import android.app.Application
 import ar.com.fipephp.core.data.RemoteSessionRepository
+import ar.com.fipephp.core.data.RemoteFinanceRepository
 import ar.com.fipephp.core.data.RemoteAvailabilityRepository
 import ar.com.fipephp.core.network.ApiClient
 import ar.com.fipephp.core.network.ApiEndpoint
@@ -18,5 +19,6 @@ class AppContainer(application: Application) {
     val client = ApiClient(endpoint, sessions)
     val transport = ApiTransport()
     val sessionRepository = RemoteSessionRepository(client.service, sessions, transport)
+    val financeRepository = RemoteFinanceRepository(client.service, sessions, transport)
     val connectionChecker = RemoteAvailabilityRepository(client.service, transport)
 }
